@@ -1,14 +1,17 @@
 ---
-import { Picture } from 'astro:assets';
-import { getCollection, render } from 'astro:content';
-import Base from '../../layouts/Base.astro'; import Card from '../../components/Card.astro'; import Volume from '../../components/Volume.astro'; import Morph from '../../components/Morph.astro';
-export async function getStaticPaths() { return (await getCollection('targets')).map((e) => ({ params: { slug: e.id }, props: { e } })); }
-const { e } = Astro.props; const t = e.data; const { Content } = await render(e);
+import { Picture } from 'astro:assets'; import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro'; import Card from '../../components/Card.astro'; import Morph from '../../components/Morph.astro'; import Sign from '../../components/Sign.astro';
+export async function getStaticPaths() { const T = (await getCollection('targets')).sort((a, b) => a.data.order - b.data.order); return T.map((e, i) => ({ params: { slug: e.id }, props: { e, prev: T[(i + T.length - 1) % T.length], next: T[(i + 1) % T.length] } })); }
+const { e, prev, next } = Astro.props; const t = e.data; const { Content } = await render(e); const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const inside = [t.volume && [`3d/${e.id}/`, `Turn the ${t.name} in 3D`], e.id === 'andromeda' && ['3d/andromeda/', 'Fall into Andromeda'], t.map && [`3d/flight/#${e.id}`, 'Fly to it from Naggar']].filter(Boolean) as string[][];
 ---
-<Base title={`${t.name}, ${t.catalogue} | Joydeep Mitra Astrophotography`} description={t.line} og={t.image}>
-<div class:list={['page', t.volume && 'has3d']}>{t.volume && <Volume id={t.volume} name={t.name} />}
-{t.volume && <p class="volnote">Drag to turn it. Touch a star for its distance. The stars are {t.name === 'Pleiades' ? 'the real cluster and the sky behind it' : 'the real ones in this photograph'}, placed with distances measured by the Gaia mission, on a compressed depth scale. The gas comes from my own image, and its depth is an artistic interpretation.</p>}
-<h1 style={t.volume && 'margin-top:70px'}>{t.name}</h1>
-{t.palettes ? <div style="margin:44px 0"><Morph /></div> : <Picture fallbackFormat="webp" src={t.image} widths={[700, 1300, 2200].filter((w) => w <= t.image.width)} sizes="100vw" formats={['avif', 'webp']} loading="eager" alt={t.alt} />}
-<div class="two"><div><p>{t.line}</p><Content /><p><b style="font-weight:500">About the colour.</b> {t.colour}</p></div><Card t={t} /></div></div>
-</Base>
+<Base title={`${t.name}, ${t.catalogue} | Joydeep Mitra Astrophotography`} description={t.line} og={t.image}><article class="page story">
+<div class="title"><h1>{t.name}</h1><p class="mono dim">{[t.catalogue, t.constellation, t.date].filter(Boolean).join(' / ')}</p></div>
+<Picture fallbackFormat="webp" src={t.image} widths={[700, 1300, 2200].filter((w) => w <= t.image.width)} sizes="100vw" formats={['avif', 'webp']} loading="eager" fetchpriority="high" alt={t.alt} />
+<section class="ch"><h2>What it is</h2><div class="big"><Content />{t.distance && <p>It is {t.distance.replace(/^from/, 'measured from')}{/light years/.test(t.distance) ? ' ' : ' '}away.</p>}</div></section>
+{t.night && <section class="ch"><h2>The night</h2><div class="big"><p>{t.night}</p>{t.place && <p class="dim">{t.place}{t.sky && `. ${t.sky}`}.</p>}</div></section>}
+<section class="ch"><h2>The colour</h2><div class="big"><p>{t.colour}</p></div></section>
+{t.palettes && <section class="wide-ch"><Morph /><p class="big">One night of data, three ways to colour it. Drag to move between them.</p></section>}
+<section class="ch"><h2>The data</h2><Card t={t} /></section>
+{inside.length > 0 && <section class="ch"><h2>Go inside</h2><ul class="doors">{inside.map(([h, n]) => <li><a href={b + h}>{n}</a></li>)}</ul></section>}
+<Sign /><nav class="pn" aria-label="Targets"><a href={`${b}targets/${prev.id}/`}><span class="mono dim">Previous</span>{prev.data.name}</a><a href={`${b}targets/${next.id}/`}><span class="mono dim">Next</span>{next.data.name}</a></nav></article></Base>

@@ -1,0 +1,4 @@
+---
+import { getCollection } from 'astro:content'; import Base from '../../layouts/Base.astro'; import Journey from '../../components/Journey.astro'; import Sign from '../../components/Sign.astro'; const T = await getCollection('targets');
+---
+<Base title="The flight from Naggar | Joydeep Mitra Astrophotography" description="Leave the ground at Naggar and fly through real Gaia stars to every photograph."><Journey targets={T} /><div class="page tight"><Sign /></div></Base>

@@ -8,7 +8,9 @@ export const collections = {
     schema: ({ image }) => z.object({
       order: z.number(), name: z.string(), catalogue: z.string(), constellation: z.string(),
       ra: z.number(), dec: z.number(),
-      image: image(), alt: z.string(), line: z.string(), colour: z.string(),
+      // ly = distance in light years, map = picture layers in public/data for the 3D flight
+      ly: z.number().optional(), map: z.string().optional(),
+      image: image(), alt: z.string(), line: z.string(), night: z.string().optional(), colour: z.string(),
       distance: z.string().optional(), date: z.string().optional(), place: z.string().optional(),
       sky: z.string().optional(), filter: z.string().optional(), frames: z.string().optional(),
       total: z.string().optional(), gain: z.string().optional(), palettes: z.boolean().default(false),

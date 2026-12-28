@@ -5,9 +5,12 @@ catalogue: "NGC 2237 and 2244"
 constellation: "Monoceros"
 ra: 97.95
 dec: 4.95
+ly: 4700
+map: "rosette"
 image: "../../assets/ros_hoo.webp"
 alt: "Rosette Nebula in rose and magenta, a ring of gas around a dark centre with a star cluster"
 line: "21:55, the same night. 152 frames shot, 90 kept. After one in the morning most were rejected, and it was not cloud. I do not know why."
+night: "The second half of the same night as Andromeda. The frames ran from 21:55 until about 02:05. 152 shot, 90 kept."
 colour: "Same night, same data, three palettes. The palette is a creative choice."
 distance: "about 4,700 light years, from its stars in Gaia DR3"
 date: "8 December 2026"

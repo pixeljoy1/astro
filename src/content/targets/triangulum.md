@@ -5,9 +5,12 @@ catalogue: "M33"
 constellation: "Triangulum"
 ra: 23.462
 dec: 30.66
+ly: 2700000
+map: "m33"
 image: "../../assets/m33.webp"
 alt: "Triangulum Galaxy, a loose pale blue spiral among small stars"
 line: "115 frames shot, 75 kept. A spiral galaxy seen almost face on."
+night: "The first night at Treetops Cottage in Naggar. 115 frames shot, 75 kept."
 colour: "Broadband light, balanced on the average colour of the stars."
 date: "1 December 2026"
 filter: "Astro"

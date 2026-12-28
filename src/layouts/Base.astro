@@ -1,11 +1,15 @@
 ---
 import '../styles/site.css';
 import { getImage } from 'astro:assets';
+import { getCollection } from 'astro:content';
 import { VERSION } from '../version';
 import sig from '../assets/signature.webp';
 import og0 from '../assets/california_clean.webp';
-const { title, description, og = og0 } = Astro.props;
+const { title, description, og = og0, home = false } = Astro.props;
 const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const T = await Promise.all((await getCollection('targets')).sort((a, b) => a.data.order - b.data.order).map(async (e) => ({ id: e.id, ...e.data, th: await getImage({ src: e.data.image, width: 160, format: 'webp' }) })));
+const path = Astro.url.pathname, cur = (p: string) => (path.startsWith(b + p) ? 'page' : undefined);
+const links = [['nightscapes/dhauladhar/', 'Nightscapes'], ['3d/', '3D'], ['gallery/', 'Gallery'], ['darkroom/', 'Darkroom']];
 const card = await getImage({ src: og, width: 1200, format: 'jpg' });
 ---
 <!doctype html>
@@ -20,11 +24,17 @@ const card = await getImage({ src: og, width: 1200, format: 'jpg' });
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2307080c'/><path d='M16 3l2 11 11 2-11 2-2 11-2-11-11-2 11-2z' fill='%23e0a458'/></svg>" />
 <link rel="preload" href={`${b}fonts/fraunces-latin-opsz-normal.woff2`} as="font" type="font/woff2" crossorigin />
 </head>
-<body>
+<body class:list={[home && 'home']}>
 <a class="skip" href="#main">Skip to content</a>
 <header><div class="brand"><a href={b} aria-label="Home"><img src={sig.src} width={sig.width} height={sig.height} alt="Joydeep Mitra Astrophotography" /></a><span class="pill">{VERSION}</span></div>
-<nav aria-label="Main"><a href={`${b}#nights`}>The nights</a><a href={`${b}gallery/`}>Gallery</a></nav></header>
+<nav aria-label="Main"><details class="dd" data-dd><summary aria-current={cur('targets/')}>Targets</summary><div class="menu">{T.map((t) => <a href={`${b}targets/${t.id}/`} aria-current={cur(`targets/${t.id}/`)}><img src={t.th.src} width="64" height="64" alt="" loading="lazy" /><span>{t.name}<small class="mono">{t.catalogue}, {t.constellation}</small></span></a>)}</div></details><details class="more" data-dd open><summary>Menu</summary><div>{links.map(([h, n]) => <a href={b + h} aria-current={cur(h)}>{n}</a>)}</div></details></nav></header>
 <main id="main"><slot /></main>
-<footer><p>Photographs by Joydeep Mitra. Made with a DWARF 3 smart telescope in Himachal Pradesh.</p><p style="margin-top:8px;font-size:14px">Star positions and distances: ESA Gaia DR3 (Gaia DPAC), with the brightest stars from Hipparcos.</p></footer>
-<slot name="after" />
+<footer><img class="fsig" src={sig.src} width={sig.width} height={sig.height} alt="Joydeep Mitra Astrophotography" loading="lazy" /><p>Photographs by Joydeep Mitra. Made with a DWARF 3 smart telescope in Himachal Pradesh.</p><p style="margin-top:8px;font-size:14px">Star positions and distances: ESA Gaia DR3 (Gaia DPAC), with the brightest stars from Hipparcos.</p></footer>
+<script>
+const D = [...document.querySelectorAll<HTMLDetailsElement>('[data-dd]')], more = document.querySelector<HTMLDetailsElement>('.more')!, mq = matchMedia('(max-width:860px)');
+const fit = () => { more.open = !mq.matches; }; mq.addEventListener('change', fit); fit();
+const shut = (k?: Element | null) => D.forEach((d) => { if (d !== k && (d !== more || mq.matches)) d.open = false; });
+addEventListener('click', (e) => shut((e.target as Element).closest('[data-dd]'))); addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; const o = D.find((d) => d.open && (d !== more || mq.matches)); shut(); o?.querySelector('summary')?.focus(); });
+const ban = document.querySelector('.ban'); if (ban) new IntersectionObserver(([e]) => document.body.classList.toggle('past', !e.isIntersecting), { rootMargin: '-90px 0px 0px' }).observe(ban);
+</script>
 </body></html>

@@ -1,0 +1,23 @@
+import { stage } from './stage';
+const V = '#version 300 es\nvoid main(){ vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(p * 2. - 1., 0., 1.); }';
+const F = `#version 300 es
+precision highp float; out vec4 o; uniform sampler2D day, night, sky, tm; uniform vec2 res; uniform vec4 vd, vn; uniform float dusk, x, f;
+vec2 at(vec4 v){ vec2 q = gl_FragCoord.xy / res; q.y = 1. - q.y; return v.xy + (q - .5) * v.zw; }
+void main(){ vec2 q = gl_FragCoord.xy / res; vec3 c = vec3(0.);
+ if (x < 1.) { vec3 d = texture(day, at(vd)).rgb; float l = dot(d, vec3(.3, .5, .2)); vec3 n = mix(d, l * vec3(.5, .68, 1.), dusk * .85) * mix(1., .16, dusk); n += d * vec3(1., .42, .16) * smoothstep(.35, .9, l) * dusk * (1. - dusk) * 1.6; c = n; }
+ if (x > 0.) { vec2 u = at(vn); float t = texture(tm, u).r; vec3 fin = texture(night, u).rgb, bg = texture(sky, u).rgb; float on = smoothstep(0., .02, f + .022 - t); float head = smoothstep(.03, 0., abs(f - t)) * step(.02, t) * step(f, .995); vec3 n = mix(bg, fin, on) + fin * head * .9 * on; c = mix(c, n, x); }
+ o = vec4(c, 1.); }`;
+export async function mountNight(root: HTMLElement) {
+  const cv = root.querySelector('canvas')!, g = cv.getContext('webgl2', { antialias: false })!; const b = root.dataset.base + 'data/', sh = (k: number, s: string) => { const x = g.createShader(k)!; g.shaderSource(x, s); g.compileShader(x); if (!g.getShaderParameter(x, g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(x) ?? ''); return x; };
+  const P = g.createProgram()!; g.attachShader(P, sh(g.VERTEX_SHADER, V)); g.attachShader(P, sh(g.FRAGMENT_SHADER, F)); g.linkProgram(P); g.useProgram(P); g.bindVertexArray(g.createVertexArray());
+  const u = (n: string) => g.getUniformLocation(P, n), U = { res: u('res'), vd: u('vd'), vn: u('vn'), dusk: u('dusk'), x: u('x'), f: u('f') };
+  await Promise.all(['day', 'night', 'night_sky', 'night_time'].map(async (f, i) => { const im = new Image(); im.src = `${b}${f}.webp`; await im.decode(); g.activeTexture(g.TEXTURE0 + i); g.bindTexture(g.TEXTURE_2D, g.createTexture()); g.pixelStorei(g.UNPACK_COLORSPACE_CONVERSION_WEBGL, g.NONE); g.texImage2D(g.TEXTURE_2D, 0, g.RGB8, g.RGB, g.UNSIGNED_BYTE, im); for (const [k, v] of [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]]) g.texParameteri(g.TEXTURE_2D, k, v); g.uniform1i(u(['day', 'night', 'sky', 'tm'][i]), i); }));
+  const sm = (a: number, z: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (z - a))); return t * t * (3 - 2 * t); }, clock = root.querySelector('[data-clock]')!, cap = root.querySelector('[data-cap]')!, AS = 2200 / 913;
+  let pan = 0, tp = 0, held: number | null = null, S: { poke: () => void };
+  const view = (cx: number, cy: number, zoom: number) => { const a = cv.clientWidth / cv.clientHeight; let h = 1 / zoom, w = (h * a) / AS; if (w > 1) { w = 1; h = AS / a; } cx = Math.min(1 - w / 2, Math.max(w / 2, w / 2 + (cx + pan) * (1 - w))); cy = Math.min(1 - h / 2, Math.max(h / 2, cy)); return [cx, cy, w, h]; };
+  S = stage(root, (p) => { const d = Math.min(2, devicePixelRatio), W = Math.round(cv.clientWidth * d), H = Math.round(cv.clientHeight * d); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; g.viewport(0, 0, W, H); } pan += (tp - pan) * 0.12;
+    const up = sm(1.2, 2.45, p), f = Math.min(1, Math.max(0, (p - 3) / 1.85)), x = sm(2.1, 2.75, p); g.uniform2f(U.res, W, H); g.uniform4fv(U.vd, view(0.05 + 0.9 * sm(0, 1.7, p), 0.5 - 0.5 * up, 1.04 + 0.7 * up)); g.uniform4fv(U.vn, view(0.62 - 0.3 * sm(2.6, 5, p), sm(2.3, 3, p) * 0.5, 1.55 - 0.53 * sm(2.3, 3.1, p))); g.uniform1f(U.dusk, sm(1.1, 2.4, p)); g.uniform1f(U.x, x); g.uniform1f(U.f, f); g.drawArrays(g.TRIANGLES, 0, 3);
+    const m = Math.round(f * 160); cap.textContent = x > 0.5 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min` : 'Daylight'; clock.textContent = x > 0.5 ? `Frame ${Math.max(1, Math.round(f * 563))} of 563` : up > 0.3 ? 'Dusk' : 'The valley'; return Math.abs(tp - pan) > 0.001; });
+  cv.addEventListener('pointerdown', (e) => { held = e.clientX; cv.setPointerCapture(e.pointerId); }); cv.addEventListener('pointermove', (e) => { if (held === null) return; tp = Math.min(1, Math.max(-1, tp - ((e.clientX - held) / cv.clientWidth) * 1.4)); held = e.clientX; S.poke(); }); const off = () => (held = null); cv.addEventListener('pointerup', off); cv.addEventListener('pointercancel', off);
+  cv.addEventListener('keydown', (e) => { const k = e.key === 'ArrowLeft' ? -0.12 : e.key === 'ArrowRight' ? 0.12 : 0; if (k) { e.preventDefault(); tp = Math.min(1, Math.max(-1, tp + k)); S.poke(); } });
+}
