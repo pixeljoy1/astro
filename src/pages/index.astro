@@ -1,7 +1,7 @@
 ---
 import { Picture } from 'astro:assets';
 import { getCollection } from 'astro:content';
-import Base from '../layouts/Base.astro'; import Morph from '../components/Morph.astro'; import Card from '../components/Card.astro';
+import Base from '../layouts/Base.astro'; import Morph from '../components/Morph.astro'; import Volume from '../components/Volume.astro'; import Sky from '../components/Sky.astro'; import Card from '../components/Card.astro';
 import hero from '../assets/california_clean.webp'; import jispa from '../assets/jispa.webp'; import dal from '../assets/dalhousie.webp'; import trails from '../assets/trails.webp';
 const T = (await getCollection('targets')).sort((a, b) => a.data.order - b.data.order);
 const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
@@ -12,12 +12,14 @@ const land = [[jispa, 'tall', 'Snowy valley at Jispa with a river bending betwee
 <section class="stage cover" data-sky="California Nebula|RA 60.81  Dec +36.37|Perseus"><Picture fallbackFormat="webp" src={hero} widths={W} sizes="100vw" formats={['avif', 'webp']} loading="eager" fetchpriority="high" alt="California Nebula, a diagonal band of orange and gold gas with a teal glow at one side" />
 <div class="txt"><h1 style="max-width:13ch">Light that left long before we looked.</h1><p>Astrophotography from Naggar in the Himalaya, by Joydeep Mitra.</p><p class="note">California Nebula. The teal is an artistic accent, not a measured colour.</p></div></section>
 <section class="flow full" data-sky="Naggar|Himachal Pradesh|December 2026"><div class="two"><h2>One cottage, one small telescope, one December</h2><div><p>Most of these images were made at Treetops Cottage in Naggar during December 2026, with a DWARF 3 smart telescope.</p><p>I put the sky there at Bortle 4 on a scale where 1 is pristine and 9 is a city centre. The first night was in Haripur, at Bortle 3. Both numbers are my own estimates.</p><p>For nebulae I use a Duo-Band filter. It lets through the light of hydrogen and oxygen and blocks most of the rest, including much of the glow from towns. It does not help with galaxies or star clusters, which shine in every colour. Those need a dark sky.</p></div></div></section>
+<section style="position:relative" data-sky="The sky|8,400 stars, ESA Gaia and Hipparcos|"><Sky targets={T} /></section>
 <div id="nights"></div>
 {T.map(({ id, data: t }) => t.palettes ? (
 <section class="flow full" data-sky={`${t.name}|RA ${t.ra.toFixed(2)}  Dec +${t.dec.toFixed(2)}|${t.date ?? t.constellation}`}><div class="data"><Morph /><div><h2>{t.name}</h2><p style="margin-top:20px">{t.line}</p><p class="dim" style="margin-top:14px">{t.colour}</p><Card t={t} /><p style="margin-top:26px"><a href={`${b}targets/${id}/`}>Explore the {t.name}</a></p></div></div></section>
 ) : (
 <section class:list={['stage', t.image.height > t.image.width * .9 ? 'tall' : 'wide']} data-sky={`${t.name}|RA ${t.ra.toFixed(2)}  Dec +${t.dec.toFixed(2)}|${t.date ?? t.constellation}`}><Picture fallbackFormat="webp" src={t.image} widths={W.filter((w) => w <= t.image.width)} sizes="100vw" formats={['avif', 'webp']} alt={t.alt} />
 <div class="txt"><h2>{t.name}</h2><p>{t.line}</p><p><a href={`${b}targets/${id}/`}>Explore the {t.name}</a></p></div></section>))}
+<section class="vsec" data-sky="Heart Nebula in 3D|Stars from ESA Gaia DR3|"><div class="top"><h2>Now walk around it</h2><p>The Heart Nebula, opened up. The stars are the real ones in the photograph, at distances measured by the Gaia mission. The gas is my own image, and its depth is an artistic interpretation.</p></div><Volume id="ic1805" name="Heart Nebula" /><p class="volnote">There are 3D views of the {[['rosette','Rosette'],['pleiades','Pleiades'],['california','California Nebula']].map(([k,n],i)=><>{i===2?' and the ':i?', the ':''}<a href={`${b}targets/${k}/`}>{n}</a></>)} too.</p></section>
 {land.map(([src, c, alt, h, p, n, d]) => <section class={`stage ${c}`} data-sky={`${n}|${d}|`}><Picture fallbackFormat="webp" src={src} widths={W.filter((w) => w <= src.width)} sizes="100vw" formats={['avif', 'webp']} alt={alt} /><div class="txt"><h2>{h}</h2><p>{p}</p></div></section>)}
 <section class="flow" data-sky="The darkroom|Siril, StarNet, Astro Wizard|"><h2>The darkroom</h2><p style="margin-top:24px">A nebula arrives as a dark, noisy stack of frames. These are the main recipes that turn it into a picture.</p>
 <ol class="recipes">

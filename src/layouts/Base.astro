@@ -25,6 +25,6 @@ const card = await getImage({ src: og, width: 1200, format: 'jpg' });
 <header><div class="brand"><a href={b} aria-label="Home"><img src={sig.src} width={sig.width} height={sig.height} alt="Joydeep Mitra Astrophotography" /></a><span class="pill">{VERSION}</span></div>
 <nav aria-label="Main"><a href={`${b}#nights`}>The nights</a><a href={`${b}gallery/`}>Gallery</a></nav></header>
 <main id="main"><slot /></main>
-<footer><p>Photographs by Joydeep Mitra. Made with a DWARF 3 smart telescope in Himachal Pradesh.</p></footer>
+<footer><p>Photographs by Joydeep Mitra. Made with a DWARF 3 smart telescope in Himachal Pradesh.</p><p style="margin-top:8px;font-size:14px">Star positions and distances: ESA Gaia DR3 (Gaia DPAC), with the brightest stars from Hipparcos.</p></footer>
 <slot name="after" />
 </body></html>

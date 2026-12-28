@@ -1,0 +1,13 @@
+---
+const { targets } = Astro.props; const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const LY: Record<string, number> = { soul: 7000, triangulum: 2.7e6, andromeda: 2.5e6, rosette: 4700, heart: 7000, pleiades: 442, california: 1000 };
+---
+<div class="skybox" data-skymap data-src={`${b}data/sky.json`}>
+<canvas tabindex="0" role="img" aria-label="Interactive map of the night sky with the seven targets marked. Drag or use the arrow keys to look around."></canvas>
+{targets.map(({ id, data: t }: any) => <a class:list={['pin', ['soul', 'california'].includes(id) && 'l']} href={`${b}targets/${id}/`} data-ra={t.ra} data-dec={t.dec} data-ly={LY[id]} tabindex="-1"><i></i><span>{t.name.replace(/ (Nebula|Galaxy)/, '')}</span></a>)}
+<div class="skytxt"><h2>Where they are</h2><p class="in">About 8,400 stars, nearly all that the eye can see from anywhere on Earth, with the seven targets among them. Drag to look around.</p><p class="outp">The same sky from outside, each star at its measured distance. The scale is logarithmic: the two galaxies are about 2.5 million light years away, the Pleiades only 442.</p>
+<div class="btns mono">{targets.map(({ data: t }: any) => <button data-go aria-pressed="false">{t.name.replace(/ (Nebula|Galaxy)/, '')}</button>)}<button data-out aria-pressed="false" class="amber">Step outside</button></div></div>
+</div>
+<script>
+document.querySelectorAll<HTMLElement>('[data-skymap]').forEach((el) => new IntersectionObserver((es, io) => { if (!es.some((e) => e.isIntersecting)) return; io.disconnect(); if (document.createElement('canvas').getContext('webgl2')) import('../three/sky').then((m) => m.mountSky(el)).catch(console.error); }, { rootMargin: '400px' }).observe(el));
+</script>
