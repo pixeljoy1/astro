@@ -1,0 +1,8 @@
+[
+  { "id": "naggar", "name": "Naggar", "region": "Himachal Pradesh", "dates": "1 to 17 December 2026", "sky": "Bortle 4, my estimate", "moon": "New Moon, 9 December", "note": "Dark enough for faint gas and distant galaxies.", "targets": ["triangulum", "andromeda", "rosette", "heart", "pleiades", "california"],
+    "lat": 32.1, "lon": 77.2, "date": "2026-12-08", "hour": 21, "face": 70, "limit": 5.7, "glow": 0.2 },
+  { "id": "haripur", "name": "Haripur", "region": "Himachal Pradesh", "dates": "30 November 2026", "sky": "Bortle 3, my estimate", "moon": "Half Moon, rising near midnight", "note": "One night, and the darkest sky of the three.", "targets": ["soul"],
+    "lat": 32.1, "lon": 77.2, "date": "2026-11-30", "hour": 21, "face": 30, "limit": 6.3, "glow": 0.08 },
+  { "id": "bangalore", "name": "Bangalore", "region": "Karnataka", "dates": "11 and 13 November 2026", "sky": "City sky", "moon": "Thin crescent, setting early", "note": "Early tries at Andromeda, with thin cloud passing on the second night.", "targets": [], "marks": ["andromeda"],
+    "lat": 12.97, "lon": 77.6, "date": "2026-11-13", "hour": 21, "face": 20, "limit": 3.7, "glow": 1 }
+]
