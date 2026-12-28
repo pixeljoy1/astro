@@ -17,7 +17,7 @@ date: "17 December 2026"
 filter: "Astro"
 total: "54 min"
 gain: "60"
-place: "Treetops Cottage, Naggar, Himachal Pradesh"
+place: "Himalayas, North India"
 sky: "Bortle 4, my estimate"
 volume: "m45"
 ---

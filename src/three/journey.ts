@@ -36,7 +36,7 @@ export async function mountJourney(root: HTMLElement) {
     const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(p, 3)); g.setAttribute('col', new BufferAttribute(c, 3)); g.setAttribute('s', new BufferAttribute(s, 1));
     const m = new Points(g, new ShaderMaterial({ ...add, uniforms: { px }, vertexShader: 'attribute vec3 col; attribute float s; uniform float px; varying vec3 k; void main(){ vec4 v = modelViewMatrix * vec4(position, 1.); float d = length(v.xyz); float q = s * pow(clamp(length(position) / d, .3, 6.), .55); k = col * min(1., q * .75) * smoothstep(.2, 2., d); gl_Position = projectionMatrix * v; gl_PointSize = max(1.5, q) * px; }', fragmentShader: ptF })); m.frustumCulled = false; scene.add(m); }
 
-  // Earth, turned so that right ascension 45 stands over Naggar, lit by the December sun
+  // Earth, turned so that right ascension 45 stands over the Himalayas, lit by the December sun
   const geo = (lon: number, lat: number) => at(lon - NAGGAR.lon + LST, lat), N = geo(NAGGAR.lon, NAGGAR.lat), sun = at(262, -23);
   { scene.add(new Mesh(new SphereGeometry(0.992, 64, 40), new MeshBasicMaterial({ color: raw(0x0a0e15) })));
     const p: number[] = []; for (let i = 0; i < land.length; i += 2) p.push(...geo(land[i] / 10, land[i + 1] / 10).toArray());

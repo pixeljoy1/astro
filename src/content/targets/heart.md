@@ -18,7 +18,7 @@ filter: "Duo-Band"
 frames: "80 x 120 s, from 90 shot"
 total: "2 h 40 min"
 gain: "60"
-place: "Treetops Cottage, Naggar, Himachal Pradesh"
+place: "Himalayas, North India"
 sky: "Bortle 4, my estimate"
 volume: "ic1805"
 ---

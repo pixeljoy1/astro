@@ -19,7 +19,7 @@ frames: "90 x 90 s, from 152 shot"
 total: "2 h 15 min"
 gain: "60"
 palettes: true
-place: "Treetops Cottage, Naggar, Himachal Pradesh"
+place: "Himalayas, North India"
 sky: "Bortle 4, my estimate"
 volume: "rosette"
 ---

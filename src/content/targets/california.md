@@ -15,7 +15,7 @@ colour: "Ember to gold follows the strength of the hydrogen. The teal is an arti
 distance: "about 1,000 light years"
 filter: "Duo-Band"
 total: "2 h"
-place: "Treetops Cottage, Naggar, Himachal Pradesh"
+place: "Himalayas, North India"
 sky: "Bortle 4, my estimate"
 volume: "ngc1499"
 ---
