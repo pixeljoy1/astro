@@ -1,11 +1,10 @@
 ---
 import { Picture } from 'astro:assets'; import { getCollection } from 'astro:content';
-import Base from '../layouts/Base.astro'; import Banner from '../components/Banner.astro'; import Places from '../components/Places.astro';
+import Base from '../layouts/Base.astro'; import Banner from '../components/Banner.astro';
 import trails from '../assets/trails_clean.webp'; import fall from '../assets/fall.webp'; import map from '../assets/flight.webp';
 const T = (await getCollection('targets')).sort((a, b) => a.data.order - b.data.order), b = import.meta.env.BASE_URL.replace(/\/?$/, '/'), F = ['avif', 'webp'] as const, N = ['Six', 'Seven', 'Eight', 'Nine', 'Ten'][T.length - 6] ?? T.length;
 ---
 <Base title="Joydeep Mitra Astrophotography" description="Nebulae and galaxies photographed from the Himalayas, North India, and how each image was made." home><Banner />
-<Places targets={T} />
 <section class="hs" id="targets"><div class="hh"><h2>Targets</h2><p>{N} objects. Choose one for its whole story: what it is, the night, the colour and the data.</p></div>
 <div class="tiles">{T.map(({ id, data: t }) => <a href={`${b}targets/${id}/`}><Picture fallbackFormat="webp" src={t.image} widths={[400, 800]} sizes="(max-width:760px) 46vw, 24vw" formats={[...F]} alt="" /><span><b>{t.name}</b><small class="mono">{t.catalogue}</small></span></a>)}</div></section>
 <a class="door" href={`${b}nightscapes/dhauladhar/`}><Picture fallbackFormat="webp" src={trails} widths={[800, 1500, 2200]} sizes="100vw" formats={[...F]} alt="Star trails turning over the snow of the Dhauladhar" /><div><h2>Nightscapes</h2><p>Dhauladhar, from the last light of day into 563 frames of turning stars.</p><span class="cta">Watch the day become night</span></div></a>
