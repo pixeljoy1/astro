@@ -9,7 +9,7 @@ const path = [
   ['Separate', 'Hydrogen and oxygen are pulled apart. Stars and nebula become two pictures.'],
   ['Colour', 'Each gas is given a colour. For narrowband pictures this is a choice.'],
   ['Finish', 'The faint parts are lifted, the stars go back, and the last changes are made by eye.'],
-  ['Into 3D', 'Stars are matched to Gaia, which gives each one a distance.'],
+  ['Into the Gaia Atlas', 'Stars are matched to Gaia, which gives each one a distance.'],
 ];
 const words: [string, [string, string][]][] = [
   ['Collecting light', [
@@ -42,10 +42,10 @@ const words: [string, [string, string][]][] = [
   ]],
 ];
 ---
-<Base title="The darkroom | Joydeep Mitra Astrophotography" description="How each photograph was made, step by step, from the telescope to the 3D view, with the scripts and instructions to download."><div class="page dark"><h1>The darkroom</h1><p class="lead">How each picture was made, from the first frame to the 3D view. Every step is written down, and you can take the scripts with you.</p>
+<Base title="The darkroom | Joydeep Mitra Astrophotography" description="How each photograph was made, step by step, from the telescope to the Gaia Atlas, with the scripts and instructions to download."><div class="page dark"><h1>The darkroom</h1><p class="lead">How each picture was made, from the first frame to the Gaia Atlas. Every step is written down, and you can take the scripts with you.</p>
 <nav class="jump mono" aria-label="On this page"><a href="#path">The path</a><a href="#pictures">Each picture</a><a href="#words">The methods</a><a href="#downloads">Downloads</a></nav>
 <section id="path"><h2 class="sec">The path</h2><ol class="path">{path.map(([t, d]) => <li><h3>{t}</h3><p>{d}</p></li>)}</ol></section>
-<section id="pictures"><h2 class="sec">Each picture, step by step</h2><div class="grid">{P.map(({ id, p, t }) => <a href={`${b}darkroom/${id}/`}><Picture fallbackFormat="webp" src={t.image} widths={[400, 800]} sizes="(max-width:760px) 92vw, 24vw" formats={['avif', 'webp']} alt="" /><h3>{p.title}</h3><p class="mono dim">{p.look}, {p.steps.length + (p.three ? 1 : 0)} steps</p></a>)}<a class="txtile" href={`${b}darkroom/3d/`}><h3>How the 3D is made</h3><p class="dim">From a flat photograph to something you can turn.</p></a></div></section>
+<section id="pictures"><h2 class="sec">Each picture, step by step</h2><div class="grid">{P.map(({ id, p, t }) => <a href={`${b}darkroom/${id}/`}><Picture fallbackFormat="webp" src={t.image} widths={[400, 800]} sizes="(max-width:760px) 92vw, 24vw" formats={['avif', 'webp']} alt="" /><h3>{p.title}</h3><p class="mono dim">{p.look}, {p.steps.length + (p.three ? 1 : 0)} steps</p></a>)}<a class="txtile" href={`${b}darkroom/3d/`}><h3>How the Gaia Atlas is made</h3><p class="dim">From a flat photograph to something you can turn.</p></a></div></section>
 <section id="words"><h2 class="sec">The methods, in plain words</h2>{words.map(([h, l]) => <div class="ch wordset"><h3>{h}</h3><dl>{l.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl></div>)}</section>
 <section id="downloads"><h2 class="sec">Downloads</h2><p class="lead">The scripts were written for the DWARF 3 and run on a Mac, with Siril, StarNet2 and Python. Start with the read me file inside.</p><p class="dl"><a class="btn" href={`${b}downloads/astro-scripts.zip`} download>All scripts (.zip)</a></p>
 <div class="ch"><h3>Instructions</h3><ul class="files">{P.map(({ id, p }) => <li><a href={`${b}darkroom/${id}.md`} download={`${id}-instructions.md`}>{p.title}</a><span>{p.look}</span></li>)}</ul></div>

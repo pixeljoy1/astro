@@ -1,0 +1,9 @@
+---
+import { Picture } from 'astro:assets'; import { getEntry } from 'astro:content'; import Base from '../../layouts/Base.astro'; import Fall from '../../components/Fall.astro'; import fall from '../../assets/fall.webp';
+const t = (await getEntry('targets', 'andromeda'))!.data, b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<Base title="Into Andromeda, a deep sky voyage | Joydeep Mitra Astrophotography" description="Scroll into my photograph of the Andromeda Galaxy, through its disc and down to the core." og={fall}>
+<Fall />
+<div class="page tight"><h2>The photograph it began with</h2>
+<figure><a href={`${b}targets/andromeda/`}><Picture fallbackFormat="webp" src={t.image} widths={[700, 1300, 2200].filter((w) => w <= t.image.width)} sizes="100vw" formats={['avif', 'webp']} alt={t.alt} /></a><figcaption class="mono dim">{[t.name, t.catalogue, t.date, t.frames].filter(Boolean).join('. ')}.</figcaption></figure>
+<div class="two"><h2>What is real</h2><div><p>The voyage opens on my finished photograph, with only the signature and logo lifted off. The galaxy is built from its pixels, and the background stars come from the Gaia and Hipparcos catalogues. Each ring is 10,000 light years farther from the core.</p><p>How deep the galaxy is, how it looks from other sides, and the spacing of the single stars in front of it are an artistic interpretation.</p><p><a href={`${b}targets/andromeda/`}>The story of the photograph</a></p><p><a href={`${b}3d/`}>Open the Gaia Atlas</a></p></div></div></div></Base>

@@ -1,12 +1,12 @@
 {
- "order": 1,
+ "order": 2,
  "title": "Soul Nebula",
  "look": "Gold and blue",
  "intro": "The one picture here stacked from single frames on the computer, not by the telescope. Hydrogen and oxygen are pulled apart first, then given gold and blue.",
  "steps": [
   {
    "t": "Capture",
-   "d": "30 November 2026, Himalayas, North India. Duo-Band filter, 90 second exposures at gain 60. The filter lets through two narrow colours: the red of hydrogen and the blue-green of oxygen. 115 frames went in, 2 hours 52 minutes in all."
+   "d": "November 2026, Himalayas, North India. Duo-Band filter, 90 second exposures at gain 60. The filter lets through two narrow colours: the red of hydrogen and the blue-green of oxygen. 115 frames went in, 2 hours 52 minutes in all."
   },
   {
    "t": "Subtract the dark",

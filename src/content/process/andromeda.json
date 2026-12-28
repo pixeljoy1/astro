@@ -1,12 +1,12 @@
 {
- "order": 3,
+ "order": 4,
  "title": "Andromeda Galaxy",
  "look": "Plain broadband",
  "intro": "Andromeda has the opposite problem to Triangulum. Its halo fills the frame, so there is very little empty sky left to measure.",
  "steps": [
   {
    "t": "Capture",
-   "d": "8 December 2026, Himalayas, North India, from 18:44. Astro filter, 90 seconds at gain 60. 98 frames shot, 76 kept, 1 hour 54 minutes."
+   "d": "December 2026, Himalayas, North India, from 18:44. Astro filter, 90 seconds at gain 60. 98 frames shot, 76 kept, 1 hour 54 minutes."
   },
   {
    "t": "Stack on the telescope",

@@ -1,5 +1,5 @@
 ---
-order: 2
+order: 3
 name: "Triangulum Galaxy"
 catalogue: "M33"
 constellation: "Triangulum"
@@ -12,7 +12,7 @@ alt: "Triangulum Galaxy, a loose pale blue spiral among small stars"
 line: "115 frames shot, 75 kept. A spiral galaxy seen almost face on."
 night: "The second night of the trip. 115 frames shot, 75 kept."
 colour: "Broadband light, balanced on the average colour of the stars."
-date: "1 December 2026"
+date: "December 2026"
 filter: "Astro"
 frames: "75 x 90 s, from 115 shot"
 total: "1 h 52 min"

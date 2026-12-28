@@ -1,5 +1,5 @@
 ---
-order: 5
+order: 1
 name: "Heart Nebula"
 catalogue: "IC 1805"
 constellation: "Cassiopeia"
@@ -13,7 +13,7 @@ line: "90 frames shot, 80 kept, at two minutes each."
 night: "Two minutes at a time. 90 frames shot, 80 kept, for 2 hours and 40 minutes of light."
 colour: "Natural HOO: red is hydrogen, steel blue is oxygen."
 distance: "about 7,000 light years, from its stars in Gaia DR3"
-date: "14 December 2026"
+date: "December 2026"
 filter: "Duo-Band"
 frames: "80 x 120 s, from 90 shot"
 total: "2 h 40 min"

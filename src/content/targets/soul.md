@@ -1,5 +1,5 @@
 ---
-order: 1
+order: 2
 name: "Soul Nebula"
 catalogue: "IC 1848"
 constellation: "Cassiopeia"
@@ -9,11 +9,11 @@ ly: 7000
 map: "ic1848"
 image: "../../assets/ic1848.webp"
 alt: "Soul Nebula in gold and blue: a wide shell of gas around two dark hollows"
-line: "The first night. 115 frames, under the darkest sky of the trip."
+line: "115 frames, under the darkest sky of the trip."
 night: "The first night, under the darkest sky of the trip. 115 frames of a minute and a half went into the picture."
 colour: "Gold is hydrogen, blue is oxygen. A Hubble-style look: the filter records no sulphur, so it is not a true Hubble palette."
 distance: "about 7,000 light years, from its stars in Gaia DR3"
-date: "30 November 2026"
+date: "November 2026"
 place: "Himalayas, North India"
 sky: "Bortle 3, my estimate"
 filter: "Duo-Band"

@@ -13,7 +13,7 @@ line: "The Seven Sisters. A satellite crossed the frame, and its trail was remov
 night: "54 minutes of light. A satellite crossed the frame while the shutter was open, and was removed in the edit."
 colour: "The blue is real starlight, scattered by dust. The gas is not glowing."
 distance: "about 442 light years, from its stars in Gaia DR3"
-date: "17 December 2026"
+date: "December 2026"
 filter: "Astro"
 total: "54 min"
 gain: "60"

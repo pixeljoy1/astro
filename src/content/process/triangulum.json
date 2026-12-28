@@ -1,12 +1,12 @@
 {
- "order": 2,
+ "order": 3,
  "title": "Triangulum Galaxy",
  "look": "Plain broadband",
  "intro": "A faint galaxy, face on. Almost all of the work is in the sky behind it.",
  "steps": [
   {
    "t": "Capture",
-   "d": "1 December 2026, Himalayas, North India. Astro filter, 90 seconds at gain 60. 115 frames shot, 75 kept, 1 hour 52 minutes."
+   "d": "December 2026, Himalayas, North India. Astro filter, 90 seconds at gain 60. 115 frames shot, 75 kept, 1 hour 52 minutes."
   },
   {
    "t": "Stack on the telescope",

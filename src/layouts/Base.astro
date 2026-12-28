@@ -7,9 +7,10 @@ import sig from '../assets/signature.webp';
 import og0 from '../assets/california_clean.webp';
 const { title, description, og = og0, home = false } = Astro.props;
 const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const T = await Promise.all((await getCollection('targets')).sort((a, b) => a.data.order - b.data.order).map(async (e) => ({ id: e.id, ...e.data, th: await getImage({ src: e.data.image, width: 160, format: 'webp' }) })));
+const T = await Promise.all((await getCollection('targets')).sort((a, b) => a.data.order - b.data.order).map(async (e) => ({ id: e.id, ...e.data, th: await getImage({ src: e.data.image, width: 360, height: 360, fit: 'cover', format: 'webp' }) })));
 const path = Astro.url.pathname, cur = (p: string) => (path.startsWith(b + p) ? 'page' : undefined);
-const links = [['nightscapes/dhauladhar/', 'Nightscapes'], ['3d/', '3D'], ['gallery/', 'Gallery'], ['darkroom/', 'Darkroom']];
+const links = [['nightscapes/dhauladhar/', 'Nightscapes'], ['voyages/andromeda/', 'Into Andromeda'], ['3d/', 'Gaia Atlas'], ['gallery/', 'Gallery'], ['darkroom/', 'Darkroom']];
+const away = (n?: number) => n && (n >= 1e6 ? `${n / 1e6} million` : n.toLocaleString('en')) + ' light years';
 const card = await getImage({ src: og, width: 1200, format: 'jpg' });
 ---
 <!doctype html>
@@ -27,14 +28,16 @@ const card = await getImage({ src: og, width: 1200, format: 'jpg' });
 <body class:list={[home && 'home']}>
 <a class="skip" href="#main">Skip to content</a>
 <header><div class="brand"><a href={b} aria-label="Home"><img src={sig.src} width={sig.width} height={sig.height} alt="Joydeep Mitra Astrophotography" /></a><span class="pill">{VERSION}</span></div>
-<nav aria-label="Main"><details class="dd" data-dd><summary aria-current={cur('targets/')}>Targets</summary><div class="menu">{T.map((t) => <a href={`${b}targets/${t.id}/`} aria-current={cur(`targets/${t.id}/`)}><img src={t.th.src} width="64" height="64" alt="" loading="lazy" /><span>{t.name}<small class="mono">{t.catalogue}, {t.constellation}</small></span></a>)}</div></details><details class="more" data-dd open><summary>Menu</summary><div>{links.map(([h, n]) => <a href={b + h} aria-current={cur(h)}>{n}</a>)}</div></details></nav></header>
+<nav aria-label="Main"><details class="dd" data-dd><summary aria-current={cur('targets/')}>Targets</summary><div class="menu" data-sky={`${b}data/menu.json`}><div class="mlist">{T.map((t) => <a href={`${b}targets/${t.id}/`} aria-current={cur(`targets/${t.id}/`)}><img src={t.th.src} width="44" height="44" alt="" loading="lazy" /><span>{t.name}<small class="mono">{t.catalogue}, {t.constellation}</small></span></a>)}</div>
+<div class="mstage"><canvas role="img" aria-label="Map of the real sky, with each photograph at its true position. The list of names opens the same pages."></canvas>{T.map((t) => <a class="disc" href={`${b}targets/${t.id}/`} tabindex="-1" aria-hidden="true" draggable="false" data-ra={t.ra} data-dec={t.dec} data-con={t.constellation} data-name={t.name} data-sub={[away(t.ly), t.constellation].filter(Boolean).join(', ')}><img src={t.th.src} width="208" height="208" alt="" loading="lazy" draggable="false" /><span>{t.name.replace(/ (Nebula|Galaxy)/, '')}</span></a>)}<p class="mcap" aria-hidden="true"></p><p class="mhint mono">Drag the sky. Touch a picture to open it.</p><button type="button">Spin the sky</button></div></div></details><details class="more" data-dd open><summary>Menu</summary><div>{links.map(([h, n]) => <a href={b + h} aria-current={cur(h)}>{n}</a>)}</div></details></nav></header>
 <main id="main"><slot /></main>
 <footer><p>Photographs by Joydeep Mitra. Most were made with a DWARF 3 smart telescope in the Himalayas, North India.</p><p style="margin-top:8px;font-size:14px">Star positions and distances: ESA Gaia DR3 (Gaia DPAC), with the brightest stars from Hipparcos.</p></footer>
 <script>
-const D = [...document.querySelectorAll<HTMLDetailsElement>('[data-dd]')], more = document.querySelector<HTMLDetailsElement>('.more')!, mq = matchMedia('(max-width:860px)');
+const D = [...document.querySelectorAll<HTMLDetailsElement>('[data-dd]')], more = document.querySelector<HTMLDetailsElement>('.more')!, mq = matchMedia('(max-width:1080px)');
 const fit = () => { more.open = !mq.matches; }; mq.addEventListener('change', fit); fit();
 const shut = (k?: Element | null) => D.forEach((d) => { if (d !== k && (d !== more || mq.matches)) d.open = false; });
 addEventListener('click', (e) => shut((e.target as Element).closest('[data-dd]'))); addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; const o = D.find((d) => d.open && (d !== more || mq.matches)); shut(); o?.querySelector('summary')?.focus(); });
+const dd = document.querySelector<HTMLDetailsElement>('.dd')!; let sky = false; const load = () => { if (sky) return; sky = true; import('../three/skymenu').then((m) => m.mountSky(dd.querySelector('.menu')!)).catch((e) => { console.error(e); dd.querySelector('.menu')!.classList.add('plain'); }); }; dd.addEventListener('pointerenter', load, { once: true }); dd.addEventListener('toggle', load, { once: true });
 const ban = document.querySelector('.ban'); if (ban) new IntersectionObserver(([e]) => document.body.classList.toggle('past', !e.isIntersecting), { rootMargin: '-90px 0px 0px' }).observe(ban);
 </script>
 </body></html>
