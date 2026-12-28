@@ -1,8 +1,17 @@
 ---
-import { Picture } from 'astro:assets'; import { getCollection } from 'astro:content'; import Base from '../../layouts/Base.astro'; import fall from '../../assets/fall.webp'; import map from '../../assets/flight.webp';
-const T = (await getCollection('targets')).filter((e) => e.data.volume).sort((a, b) => a.data.order - b.data.order); const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const big = [['flight', map, 'The flight from Naggar', 'Leave the ground and fly through real Gaia stars to all seven photographs, nearest first.', 'Map of all seven photographs placed in space around the Earth'], ['andromeda', fall, 'Falling into Andromeda', 'The photograph opens into a spiral galaxy, and you fall into the middle of it.', 'The Andromeda photograph opened into a disc of points']] as const;
+import { getCollection } from 'astro:content'; import Base from '../../layouts/Base.astro'; import Journey from '../../components/Journey.astro'; import Fall from '../../components/Fall.astro'; import Volume from '../../components/Volume.astro'; import fall from '../../assets/fall.webp';
+const all = await getCollection('targets'), T = all.filter((e) => e.data.volume).sort((a, b) => a.data.order - b.data.order), b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const chapters = [['flight', 'The flight from Naggar'], ['andromeda', 'Into Andromeda'], ...T.map((e) => [e.id, e.data.name]), ['lines', 'What the lines mean']];
 ---
-<Base title="3D | Joydeep Mitra Astrophotography" description="Interactive 3D journeys and nebulae made from my own photographs."><div class="page"><h1>In 3D</h1><p class="lead">My photographs, opened up so you can move through them.</p>
-<h2 class="sec">Journeys</h2><div class="pair">{big.map(([s, im, n, p, alt]) => <a href={`${b}3d/${s}/`}><Picture fallbackFormat="webp" src={im} widths={[600, 1200]} sizes="(max-width:760px) 92vw, 46vw" formats={['avif', 'webp']} loading="eager" alt={alt} /><h3>{n}</h3><p class="dim">{p}</p></a>)}</div>
-<h2 class="sec">Turn it yourself</h2><div class="grid">{T.map(({ id, data: t }) => <a href={`${b}3d/${id}/`}><Picture fallbackFormat="webp" src={t.image} widths={[400, 800]} sizes="(max-width:760px) 92vw, 24vw" formats={['avif', 'webp']} alt={t.alt} /><h3>{t.name}</h3></a>)}</div></div></Base>
+<Base title="3D | Joydeep Mitra Astrophotography" description="One long scroll: leave the ground at Naggar, fly to every photograph, fall into Andromeda, then turn the nebulae in 3D." og={fall}>
+<nav class="chap mono" aria-label="3D chapters">{chapters.map(([id, n]) => <a href={`#${id}`} aria-label={n}><span aria-hidden="true">{n}</span></a>)}</nav>
+<Journey targets={all} />
+<Fall />
+{T.map((e) => <section class="vs" id={e.id} data-scroll><Volume id={e.data.volume} name={e.data.name} line="Scroll to open it and turn it. Drag to look around. Touch a star to measure it." href={`${b}targets/${e.id}/`} /></section>)}
+<section class="page tight" id="lines"><div class="two"><h2>What the lines mean</h2><div><ul class="key"><li class="am">An amber wire runs back from a star in front of the nebula.</li><li class="te">A teal wire runs forward from a star behind it. The longer the wire, the bigger the gap.</li><li class="am">The amber frame stands at the distance of the nebula itself.</li><li class="te">The teal grid at the back is the sky's own map: right ascension and declination, found by matching the photograph to Gaia.</li><li>In Andromeda, each ring is 10,000 light years farther from the core.</li></ul></div></div>
+<div class="two"><h2>What is real</h2><div><p>The background stars, their distances and the direction of every photograph come from the Gaia and Hipparcos catalogues. Depth is squeezed so it fits on a screen.</p><p>The gas and the galaxy come from my own photographs. How deep they are, and how they look from other sides, is an artistic interpretation. So is the spacing of the single stars in front of Andromeda. That scene opens on my finished photograph, with only the signature and logo lifted off.</p><p><a href={`${b}darkroom/3d/`}>How the 3D is made</a></p></div></div></section></Base>
+<script>
+const L = [...document.querySelectorAll<HTMLAnchorElement>('.chap a')], S = L.map((a) => document.getElementById(a.hash.slice(1))!);
+const mark = () => { let k = 0; S.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight * 0.5) k = i; }); L.forEach((a, i) => (i === k ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'))); };
+addEventListener('scroll', mark, { passive: true }); mark();
+</script>

@@ -1,0 +1,12 @@
+requires 1.2.0
+# Stage 2 (run_all.sh): all calibrated frames are symlinked in all/. Working dir = work/<target>/
+cd all
+convert a -out=../reg
+cd ../reg
+register a -2pass
+seqapplyreg a -framing=cog
+stack r_a rej w 3 3 -norm=addscale -output_norm -rgb_equal -weight=noise -out=../stacked
+cd ..
+load stacked
+denoise
+save stacked_denoised

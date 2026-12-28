@@ -1,0 +1,56 @@
+{
+ "order": 6,
+ "title": "Pleiades",
+ "look": "Plain broadband",
+ "intro": "Blue dust, very bright stars, and one satellite.",
+ "steps": [
+  {
+   "t": "Capture",
+   "d": "17 December 2026, Treetops Cottage, Naggar. Astro filter, gain 60, 54 minutes in all."
+  },
+  {
+   "t": "Stack on the telescope",
+   "d": "The DWARF 3 stacked the frames itself. This stack was already stretched for viewing, so it had to be handled gently."
+  },
+  {
+   "t": "Remove the satellite",
+   "d": "The trail is traced as a straight line. The sky on each side is carried across it, and only the extra light of the trail is taken away.",
+   "cmd": "python3 remove_trail.py in.fit out.fit --m <slope> --c <intercept>",
+   "files": [
+    "remove_trail.py"
+   ]
+  },
+  {
+   "t": "Bring up the dust",
+   "d": "The stars come off first. The dust is denoised, and only then stretched, so there is less noise to bring up with it.",
+   "cmd": "python3 m45_stretch.py cleaned.fit <work folder>",
+   "files": [
+    "m45_stretch.py",
+    "make_sho.py"
+   ]
+  },
+  {
+   "t": "Calm the field stars",
+   "d": "The wide glows of the field stars are flattened, and each is drawn again as a small star. The field stars are also dimmed by 40 percent. The Sisters, Atlas and Pleione are not touched.",
+   "cmd": "python3 m45_star_normalize.py <work folder>",
+   "files": [
+    "m45_star_normalize.py"
+   ],
+   "note": "The star positions in this script belong to this picture. Change them for yours."
+  },
+  {
+   "t": "Hand it over",
+   "d": "The stretch is reversed, so the next program receives a file it can stretch itself.",
+   "cmd": "python3 m45_unstretch.py in.fit out.fit",
+   "files": [
+    "m45_unstretch.py"
+   ]
+  },
+  {
+   "t": "Finish by hand",
+   "d": "The last adjustments were made by eye in Astro Wizard. There is no recipe for this part."
+  }
+ ],
+ "honest": "The field stars were redrawn, so do not measure their size or brightness from this picture.",
+ "three": true
+}

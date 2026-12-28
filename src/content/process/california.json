@@ -1,0 +1,40 @@
+{
+ "order": 7,
+ "title": "California Nebula",
+ "look": "Ember to gold",
+ "intro": "Nearly all hydrogen, with almost no oxygen. The colour follows the brightness of one gas.",
+ "steps": [
+  {
+   "t": "Capture",
+   "d": "Duo-Band filter, 2 hours in all, from Treetops Cottage, Naggar."
+  },
+  {
+   "t": "Stack on the telescope",
+   "d": "The DWARF 3 stacked the frames itself."
+  },
+  {
+   "t": "Take the stars off",
+   "d": "StarNet2 separates the stars, and they are kept aside untouched."
+  },
+  {
+   "t": "Colour by strength",
+   "d": "The faintest hydrogen is red, brighter gas is orange, and the ridge is gold. The colour is laid over the brightness as a smooth tint, so it cannot invent texture.",
+   "cmd": "python3 cal_handoff.py stack.fits <work folder> --gain 2.05 --blue 1.9 --far 560 --d0 120",
+   "files": [
+    "cal_handoff.py",
+    "make_sho.py"
+   ],
+   "note": "The patch of empty sky in this script belongs to this picture. Change it for yours."
+  },
+  {
+   "t": "Smooth the empty sky",
+   "d": "The empty sky is replaced by a very smooth, neutral version. The bright nebula is neither sharpened nor denoised."
+  },
+  {
+   "t": "Finish by hand",
+   "d": "The last adjustments were made by eye in Astro Wizard. There is no recipe for this part."
+  }
+ ],
+ "honest": "The teal on one side is painted by position. This stack holds next to no oxygen, so it is an artistic accent and not a measurement.",
+ "three": true
+}

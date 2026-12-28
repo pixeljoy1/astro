@@ -1,0 +1,46 @@
+{
+ "order": 2,
+ "title": "Triangulum Galaxy",
+ "look": "Plain broadband",
+ "intro": "A faint galaxy, face on. Almost all of the work is in the sky behind it.",
+ "steps": [
+  {
+   "t": "Capture",
+   "d": "1 December 2026, Treetops Cottage, Naggar. Astro filter, 90 seconds at gain 60. 115 frames shot, 75 kept, 1 hour 52 minutes."
+  },
+  {
+   "t": "Stack on the telescope",
+   "d": "The DWARF 3 lines up and stacks its own frames. I also stacked them myself on the computer, and the telescope's version was cleaner, so I used that one."
+  },
+  {
+   "t": "Flatten the sky",
+   "d": "The glow of the sky is measured in small blocks with the stars ignored and the galaxy masked out. A smooth model of it is subtracted, so the background ends up even and neutral.",
+   "cmd": "./make_galaxy.sh stack.fits out --cx 1728 --cy 985 --rx 330 --ry 520 --name M33_Triangulum",
+   "files": [
+    "make_galaxy.sh",
+    "bg_model.py"
+   ],
+   "note": "This one command runs every step down to the colour balance."
+  },
+  {
+   "t": "Calm the noise",
+   "d": "Siril removes the grain first. Then the colour alone is smoothed, while the brightness stays exactly as it was, so no detail is lost.",
+   "files": [
+    "nr_chroma.py"
+   ]
+  },
+  {
+   "t": "Balance the colour",
+   "d": "Many unsaturated stars are measured, and red and blue are scaled until the average star is white.",
+   "files": [
+    "colour_cal.py"
+   ],
+   "note": "This is a good estimate. It is not a calibration against a star catalogue."
+  },
+  {
+   "t": "Finish by hand",
+   "d": "The last adjustments were made by eye in Astro Wizard. There is no recipe for this part."
+  }
+ ],
+ "honest": "Measured on this picture, the noise in the empty sky fell from 67.6 in red, 56.5 in green and 67.2 in blue to 19.5 in all three. The units are hundred-thousandths of full brightness. About 95 percent of the fine detail in the galaxy was kept."
+}

@@ -1,0 +1,52 @@
+{
+ "order": 1,
+ "title": "Soul Nebula",
+ "look": "Gold and blue",
+ "intro": "The one picture here stacked from single frames on the computer, not by the telescope. Hydrogen and oxygen are pulled apart first, then given gold and blue.",
+ "steps": [
+  {
+   "t": "Capture",
+   "d": "30 November 2026, Haripur. Duo-Band filter, 90 second exposures at gain 60. The filter lets through two narrow colours: the red of hydrogen and the blue-green of oxygen. 115 frames went in, 2 hours 52 minutes in all."
+  },
+  {
+   "t": "Subtract the dark",
+   "d": "Five frames were shot with no light, at the same 90 seconds and gain 60. Averaged together they show only the noise of the sensor, and that is subtracted from every frame."
+  },
+  {
+   "t": "Split and stack",
+   "d": "Each frame is split into hydrogen and oxygen before any colour is made. The frames are lined up on their stars and averaged. Any pixel that jumps too far from the rest, such as a satellite, is thrown out.",
+   "cmd": "./run_narrowband.sh --target IC1848_SoulNebula_ --run",
+   "files": [
+    "run_narrowband.sh",
+    "make_run_info.py"
+   ]
+  },
+  {
+   "t": "Make gold and blue",
+   "d": "Hydrogen goes to red, oxygen to blue. Green is 65 percent hydrogen and 35 percent oxygen, and that is what turns the hydrogen gold.",
+   "cmd": "./make_palette.sh <narrowband folder> --palette gold --tag v3 --bg 0.17 --clip -2.5 --sat 1.0 --scnr 0 --denoise 1 --crop 24 --mix 0.65",
+   "files": [
+    "make_palette.sh"
+   ]
+  },
+  {
+   "t": "Take the stars off",
+   "d": "StarNet2 removes the stars, so the nebula can be brightened without swelling them. The colour is smoothed on its own, and the fine detail is left alone.",
+   "cmd": "./make_starless.sh <narrowband folder> --from v3 --tag s3 --mid 0.35 --sat 1.6 --stars 0.6 --chroma 4",
+   "files": [
+    "make_starless.sh"
+   ]
+  },
+  {
+   "t": "Put sharp stars back",
+   "d": "In Siril, the star layer is sharpened with 15 rounds of Richardson-Lucy, then laid back over the nebula with a screen blend.",
+   "cmd": "makepsf stars -sym\nrl -iters=15 -mul\npm \"min(max(1 - (1-$neb$)*(1-$stars_sharp$), 0), 1)\"",
+   "note": "Keep the clip to 0 and 1. The sharpening overshoots without it."
+  },
+  {
+   "t": "Finish by hand",
+   "d": "The last adjustments were made by eye in Astro Wizard. There is no recipe for this part."
+  }
+ ],
+ "honest": "The filter records no sulphur, so this is a Hubble-style look and not a true Hubble palette."
+}

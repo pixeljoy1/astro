@@ -1,0 +1,46 @@
+{
+ "order": 3,
+ "title": "Andromeda Galaxy",
+ "look": "Plain broadband",
+ "intro": "Andromeda has the opposite problem to Triangulum. Its halo fills the frame, so there is very little empty sky left to measure.",
+ "steps": [
+  {
+   "t": "Capture",
+   "d": "8 December 2026, Treetops Cottage, Naggar, from 18:44. Astro filter, 90 seconds at gain 60. 98 frames shot, 76 kept, 1 hour 54 minutes."
+  },
+  {
+   "t": "Stack on the telescope",
+   "d": "The DWARF 3 lined up and stacked the 76 frames itself. Nothing was cropped."
+  },
+  {
+   "t": "Flatten the sky",
+   "d": "The glow of the sky is measured in small blocks with the stars ignored and the galaxy masked out. A smooth model of it is subtracted, so the background ends up even and neutral. Only about a quarter of the frame is real sky, so the mask is very wide and the model is a gentle curve.",
+   "cmd": "./make_galaxy.sh stack.fits out --crop \"0 0 3816 2140\" --cx 1928 --cy 1031 --rx 2600 --ry 950 --angle -47 --poly 2 --uclip 1.5 --sos 5 --chroma 10 --name M31_Andromeda",
+   "files": [
+    "make_galaxy.sh",
+    "bg_model.py"
+   ],
+   "note": "This one command runs every step down to the colour balance."
+  },
+  {
+   "t": "Calm the noise",
+   "d": "Siril removes the grain first. Then the colour alone is smoothed, while the brightness stays exactly as it was, so no detail is lost.",
+   "files": [
+    "nr_chroma.py"
+   ]
+  },
+  {
+   "t": "Balance the colour",
+   "d": "Many unsaturated stars are measured, and red and blue are scaled until the average star is white.",
+   "files": [
+    "colour_cal.py"
+   ],
+   "note": "This is a good estimate. It is not a calibration against a star catalogue."
+  },
+  {
+   "t": "Finish by hand",
+   "d": "The last adjustments were made by eye in Astro Wizard. There is no recipe for this part."
+  }
+ ],
+ "honest": "A smaller mask failed. The halo leaked into the sky model, and part of the galaxy was subtracted from itself."
+}

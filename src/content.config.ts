@@ -3,6 +3,9 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 // One file per target. Leave a field out when it is not known: the site hides it.
 export const collections = {
+  // How each picture was processed. One JSON file per target, named like the target.
+  process: defineCollection({ loader: glob({ pattern: '*.json', base: './src/content/process' }), schema: z.object({ order: z.number(), title: z.string(), look: z.string(), intro: z.string(), honest: z.string().optional(), three: z.boolean().default(false),
+    steps: z.array(z.object({ t: z.string(), d: z.string(), cmd: z.string().optional(), files: z.array(z.string()).optional(), note: z.string().optional() })) }) }),
   targets: defineCollection({
     loader: glob({ pattern: '*.md', base: './src/content/targets' }),
     schema: ({ image }) => z.object({

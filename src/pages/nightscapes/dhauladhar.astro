@@ -1,5 +1,5 @@
 ---
-import { Picture } from 'astro:assets'; import Base from '../../layouts/Base.astro'; import Stage from '../../components/Stage.astro'; import Sign from '../../components/Sign.astro';
+import { Picture } from 'astro:assets'; import Base from '../../layouts/Base.astro'; import Stage from '../../components/Stage.astro';
 import day from '../../assets/dalhousie.webp'; import trails from '../../assets/trails.webp';
 ---
 <Base title="Dhauladhar, day into night | Joydeep Mitra Astrophotography" description="The Dalhousie valley in the last light, then 563 frames of stars turning over the Dhauladhar." og={trails}>
@@ -15,4 +15,4 @@ import day from '../../assets/dalhousie.webp'; import trails from '../../assets/
 <div class="page tight"><h2>The finished photographs</h2>
 <figure><Picture fallbackFormat="webp" src={trails} widths={[700, 1300, 2200]} sizes="100vw" formats={['avif', 'webp']} alt="Star trails curving over the snowy Dhauladhar range with town lights below" /><figcaption class="mono dim">Star trails over the Dhauladhar. Dalhousie, 19 December 2026. DWARF 3, 563 x 10 s.</figcaption></figure>
 <figure><Picture fallbackFormat="webp" src={day} widths={[700, 1300, 2000]} sizes="100vw" formats={['avif', 'webp']} alt="Storm light over the Dalhousie valley with snow on the ranges behind" /><figcaption class="mono dim">The Dalhousie valley, with the Pir Panjal and Dhauladhar ranges.</figcaption></figure>
-<p class="dim fine">How the animation works: the trails grow by following each arc in the finished photograph back to where it begins. The titles were lifted from both pictures for the animation, and the dusk between them is simulated.</p><Sign /></div></Base>
+<p class="dim fine">How the animation works: the trails grow by following each arc in the finished photograph back to where it begins. The titles were lifted from both pictures for the animation, and the dusk between them is simulated.</p></div></Base>

@@ -1,0 +1,57 @@
+{
+ "order": 4,
+ "title": "Rosette Nebula",
+ "look": "One night, three palettes",
+ "intro": "One stack, coloured three ways. This is the best place to see that a palette is a choice.",
+ "steps": [
+  {
+   "t": "Capture",
+   "d": "8 December 2026, Treetops Cottage, Naggar, from 21:55. Duo-Band filter, 90 seconds at gain 60. 152 frames shot, 90 kept, 2 hours 15 minutes, as two overlapping panels."
+  },
+  {
+   "t": "Stack on the telescope",
+   "d": "The DWARF 3 joined and stacked the two panels itself."
+  },
+  {
+   "t": "Split the light",
+   "d": "Hydrogen is read from the red channel, oxygen from green and blue. Some hydrogen always leaks into the oxygen, so part of it is subtracted again."
+  },
+  {
+   "t": "Take the stars off first",
+   "d": "StarNet2 separates the stars before any stretching. The nebula and the stars are then worked on as two pictures."
+  },
+  {
+   "t": "Palette 1: natural HOO",
+   "d": "Hydrogen is red, oxygen is blue. This is the closest of the three to the light the filter recorded.",
+   "cmd": "python3 rosette_hoo.py <work folder>",
+   "files": [
+    "rosette_hoo.py",
+    "make_sho.py"
+   ],
+   "note": "The work folder needs a cropped stack and a background-cleaned one first: 01_cropped.fit and 02_bg_clean.fit."
+  },
+  {
+   "t": "Palette 2: Dynamic Foraxx",
+   "d": "The mix changes from place to place with the strength of each gas. Copper outside, steel blue within, stars held down to small points.",
+   "cmd": "python3 rosette_foraxx.py stack.fits <work folder> --k 0.12 --hg 1.1 --og 1.0 --o-a 10 --mixhoo 0.15 --cg 1.3 --floor 0.03 --blob-rad 18 --blob-t 0.07 --halo 1.0 --halo-s 9 --star-a 40 --star-floor 0.04 --halo-r 140 --ring-max 0.12 --hs-n 150",
+   "files": [
+    "rosette_foraxx.py",
+    "make_sho.py"
+   ]
+  },
+  {
+   "t": "Palette 3: gold and blue",
+   "d": "Hydrogen is gold, oxygen is blue. Red is held back in the middle so the blue stays clear.",
+   "cmd": "python3 make_sho.py stack.fits out --name Rosette --palette hubble_blue --o-a 4 --core-blue 1.2 --lift 1.1 --core-g 0.30",
+   "files": [
+    "make_sho.py"
+   ]
+  },
+  {
+   "t": "Put the stars back",
+   "d": "The star layer goes over each nebula with a screen blend."
+  }
+ ],
+ "honest": "The filter records no sulphur, so gold and blue is a Hubble-style look and not a true Hubble palette.",
+ "three": true
+}

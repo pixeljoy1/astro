@@ -1,10 +1,9 @@
 ---
 import { Picture } from 'astro:assets';
-import { getCollection } from 'astro:content';
-import Sign from '../components/Sign.astro'; import dal from '../assets/dalhousie.webp'; import trails from '../assets/trails.webp'; import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content'; import dal from '../assets/dalhousie.webp'; import trails from '../assets/trails.webp'; import Base from '../layouts/Base.astro';
 const T = (await getCollection('targets')).sort((a, b) => a.data.order - b.data.order);
 const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
 <Base title="Gallery | Joydeep Mitra Astrophotography" description="Every target, in the order it was photographed."><div class="page"><h1>Gallery</h1>
 <div class="grid">{T.map(({ id, data: t }) => <a href={`${b}targets/${id}/`}><Picture fallbackFormat="webp" src={t.image} widths={[400, 800]} sizes="(max-width:760px) 92vw, 33vw" formats={['avif', 'webp']} alt={t.alt} /><h3>{t.name}</h3><p class="mono dim">{t.catalogue}{t.date && `, ${t.date}`}</p></a>)}</div>
-<h2 class="sec">Nightscapes</h2><div class="grid">{([[trails, 'Star trails over the Dhauladhar', 'Dalhousie, 19 December 2026', 'nightscapes/dhauladhar/'], [dal, 'The Dalhousie valley', 'Himachal Pradesh', 'nightscapes/dhauladhar/']] as const).map(([im, n, d, h]) => { return <a href={b + h}><Picture fallbackFormat="webp" src={im} widths={[400, 800]} sizes="(max-width:760px) 92vw, 33vw" formats={['avif', 'webp']} alt={n} /><h3>{n}</h3><p class="mono dim">{d}</p></a>; })}</div><Sign /></div></Base>
+<h2 class="sec">Nightscapes</h2><div class="grid">{([[trails, 'Star trails over the Dhauladhar', 'Dalhousie, 19 December 2026', 'nightscapes/dhauladhar/'], [dal, 'The Dalhousie valley', 'Himachal Pradesh', 'nightscapes/dhauladhar/']] as const).map(([im, n, d, h]) => { return <a href={b + h}><Picture fallbackFormat="webp" src={im} widths={[400, 800]} sizes="(max-width:760px) 92vw, 33vw" formats={['avif', 'webp']} alt={n} /><h3>{n}</h3><p class="mono dim">{d}</p></a>; })}</div></div></Base>

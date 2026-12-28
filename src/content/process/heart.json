@@ -1,0 +1,36 @@
+{
+ "order": 5,
+ "title": "Heart Nebula",
+ "look": "Natural HOO",
+ "intro": "Red hydrogen and steel blue oxygen, kept close to the light the filter recorded.",
+ "steps": [
+  {
+   "t": "Capture",
+   "d": "14 December 2026, Treetops Cottage, Naggar. Duo-Band filter, 120 seconds at gain 60. 90 frames shot, 80 kept, 2 hours 40 minutes."
+  },
+  {
+   "t": "Stack on the telescope",
+   "d": "The DWARF 3 lined up and stacked the 80 frames itself."
+  },
+  {
+   "t": "Flatten the background",
+   "d": "A smooth curve is fitted to the darkest parts of the frame and subtracted. Nothing is cropped."
+  },
+  {
+   "t": "Split, denoise and colour",
+   "d": "The stars come off with StarNet2. Hydrogen becomes red and oxygen steel blue. Oxygen is only allowed where there is hydrogen too, which keeps the empty sky clean.",
+   "cmd": "python3 rosette_hoo.py <work folder> --tag IC1805_HOO --k 0.3 --ha-a 8 --o-a 8 --hg 1.3 --og 1.1 --h-blur 1.5 --o-blur 5 --gate 0.12 --gate-blur 8 --cfloor 0.04 --sharp 0.3 --dn 0.8 --sky 0.065 --star-a 80 --star-hi 99.8 --bh 0.05 --gh 0.1 --go 0.42",
+   "files": [
+    "rosette_hoo.py",
+    "make_sho.py"
+   ],
+   "note": "The same script as the Rosette, with other numbers. The work folder needs 01_cropped.fit and 02_bg_clean.fit."
+  },
+  {
+   "t": "Finish by hand",
+   "d": "The last adjustments were made by eye in Astro Wizard. There is no recipe for this part."
+  }
+ ],
+ "honest": "Holding the oxygen to where there is hydrogen is a choice. Any faint oxygen on its own outside the nebula would be lost.",
+ "three": true
+}

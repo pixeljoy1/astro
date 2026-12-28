@@ -1,6 +1,7 @@
 ---
-import { getCollection } from 'astro:content'; import Base from '../../layouts/Base.astro'; import Volume from '../../components/Volume.astro'; import Sign from '../../components/Sign.astro';
-export async function getStaticPaths() { return (await getCollection('targets')).filter((e) => e.data.volume).map((e) => ({ params: { slug: e.id }, props: { e } })); }
-const { e } = Astro.props; const t = e.data; const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+// Old addresses. Everything in 3D now lives in one scroll.
+import { getCollection } from 'astro:content';
+export async function getStaticPaths() { return ['flight', 'andromeda', ...(await getCollection('targets')).filter((e) => e.data.volume).map((e) => e.id)].map((slug) => ({ params: { slug } })); }
+const to = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}3d/#${Astro.params.slug}`;
 ---
-<Base title={`${t.name} in 3D | Joydeep Mitra Astrophotography`} description={`Turn the ${t.name} in 3D, with its stars at the distances measured by Gaia.`} og={t.image}><div class="page has3d"><Volume id={t.volume} name={t.name} /><div class="two" style="margin-top:50px"><h1 class="h2">{t.name} in 3D</h1><div><p>Drag to turn it. Touch a star for its distance.</p><p>The stars are {t.name === 'Pleiades' ? 'the real cluster and the sky behind it' : 'the real ones in this photograph'}, placed with distances measured by the Gaia mission, on a compressed depth scale. The gas comes from my own image, and its depth is an artistic interpretation.</p><p><a href={`${b}targets/${e.id}/`}>Read how the photograph was made</a></p></div></div><Sign /></div></Base>
+<!doctype html><html lang="en"><head><meta charset="utf-8" /><title>3D | Joydeep Mitra Astrophotography</title><meta name="robots" content="noindex" /><link rel="canonical" href={new URL(to, Astro.site)} /><meta http-equiv="refresh" content={`0;url=${to}`} /></head><body><a href={to}>Go to the 3D page</a></body></html>

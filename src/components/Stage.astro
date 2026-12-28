@@ -1,10 +1,10 @@
 ---
-const { n, kind, label } = Astro.props; const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const { n, kind, label, id } = Astro.props; const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
-<section class="jny" data-stage={kind} data-base={b} style={`--n:${n - 1}`}><div class="js"><canvas tabindex="0" role="img" aria-label={label}></canvas><slot />
+<section class="jny" id={id} data-stage={kind} data-base={b} style={`--n:${n - 1}`}><div class="js"><canvas tabindex="0" role="img" aria-label={label}></canvas><slot />
 <div class="jc mono two-col"><div class="btns"><button data-j="prev" aria-label="Previous part">←</button><button data-j="play" aria-pressed="false" class="play">Play</button><button data-j="next" aria-label="Next part">→</button></div><div class="rail"><input type="range" min="0" max={n - 1} step="0.01" value="0" aria-label="Position in the story" /></div></div></div>
 <script is:inline>if (window.WebGL2RenderingContext) document.querySelector('[data-stage]').classList.add('live');</script></section>
 <script>
 const el = document.querySelector<HTMLElement>('[data-stage].live'), no = (e: unknown) => { console.error(e); el!.classList.remove('live'); };
-if (el?.dataset.stage === 'night') import('../three/night').then((m) => m.mountNight(el)).catch(no); else if (el) import('../three/fall').then((m) => m.mountFall(el)).catch(no);
+if (el) new IntersectionObserver((es, io) => { if (!es.some((e) => e.isIntersecting)) return; io.disconnect(); if (el.dataset.stage === 'night') import('../three/night').then((m) => m.mountNight(el)).catch(no); else import('../three/fall').then((m) => m.mountFall(el)).catch(no); }, { rootMargin: '1400px' }).observe(el);
 </script>

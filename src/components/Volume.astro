@@ -1,19 +1,23 @@
 ---
-import { SHAPES } from '../three/volume';
-const { id, name } = Astro.props; const s = SHAPES[id]; const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const ticks = [Math.round(s.near * 1.6 / 100) * 100 || 100, s.ly, Math.round(s.far * .6 / 1000) * 1000];
+import { SHAPES } from '../three/volume'; import WCS from '../data/wcs.json';
+const { id, name, line, href } = Astro.props; const s = SHAPES[id]; const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const ticks = [s.ly]; for (let e = 10; e < 1e5; e *= 10) for (const k of [1, 2, 5]) { const t = k * e; if (t > s.near * 1.1 && t < s.far && Math.abs(Math.log(t / s.ly)) > 0.25) ticks.push(t); }
+const w = WCS[id as keyof typeof WCS], wide = s.ly * Math.tan((w.w / 60) * Math.PI / 180), ly = wide > 100 ? Math.round(wide / 10) * 10 : Math.round(wide);
 ---
 <div class="vol" data-volume={id} data-base={b}>
 <canvas tabindex="0" role="img" aria-label={`Interactive 3D view of the ${name}. Drag or use the arrow keys to turn it.`}></canvas>
 {ticks.map((t) => <span class="zlab mono" data-ly={t} aria-hidden="true">{t.toLocaleString('en')} ly</span>)}
+{[...'dddddd', ...'rrrrrrrr'].map((k) => <span class="glab mono" data-k={k} aria-hidden="true"></span>)}
+{line && <div class="vt"><h2>{name}</h2><p>{line}</p><p><a href={href}>See the photograph</a></p></div>}
+<dl class="read mono"><div><dt>Field</dt><dd>{(w.w / 60).toFixed(2)}° by {(w.h / 60).toFixed(2)}°</dd></div><div><dt>Width at the {id === 'm45' ? 'cluster' : 'nebula'}</dt><dd>about {ly} light years</dd></div><div><dt>Matched to Gaia</dt><dd>{w.n} stars</dd></div><div aria-hidden="true"><dt>View</dt><dd data-turn>0° round, 0° up</dd></div></dl>
 <div class="tip mono" hidden></div>
 <div class="ctl mono"><label>Flat photo <input type="range" min="0" max="100" value="0" data-depth aria-label="Depth, from flat photograph to full 3D" /> 3D</label>
-<div class="btns"><button data-act="front">Front</button><button data-act="side">Side</button><button data-act="gas" aria-pressed="true">Gas</button><button data-act="stars" aria-pressed="true">Stars</button><button data-act="frame" aria-pressed="true">Frame</button><button data-act="in" aria-label="Zoom in">+</button><button data-act="out" aria-label="Zoom out">−</button></div><span class="sr" aria-live="polite" data-say></span></div>
+<div class="btns"><button data-act="front">Front</button><button data-act="side">Side</button><button data-act="gas" aria-pressed="true">Gas</button><button data-act="stars" aria-pressed="true">Stars</button><button data-act="wires" aria-pressed="true">Wires</button><button data-act="frame" aria-pressed="true">Grid</button><button data-act="sky" aria-pressed="true">Sky</button><button data-act="in" aria-label="Zoom in">+</button><button data-act="out" aria-label="Zoom out">−</button></div><span class="sr" aria-live="polite" data-say></span></div>
 <noscript><p>The 3D view needs JavaScript. The photograph and its data are on this page.</p></noscript>
 </div>
 <script>
 document.querySelectorAll<HTMLElement>('[data-volume]').forEach((el) => {
   const fail = () => el.classList.add('fail');
-  new IntersectionObserver((es, io) => { if (!es.some((e) => e.isIntersecting)) return; io.disconnect(); if (!document.createElement('canvas').getContext('webgl2')) return fail(); import('../three/volume').then((m) => m.mountVolume(el)).catch((e) => { console.error(e); fail(); }); }, { rootMargin: '300px' }).observe(el);
+  new IntersectionObserver((es, io) => { if (!es.some((e) => e.isIntersecting)) return; io.disconnect(); if (!document.createElement('canvas').getContext('webgl2')) return fail(); import('../three/volume').then((m) => m.mountVolume(el)).catch((e) => { console.error(e); fail(); }); }, { rootMargin: '900px' }).observe(el);
 });
 </script>

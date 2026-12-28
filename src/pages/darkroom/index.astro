@@ -1,0 +1,54 @@
+---
+import { Picture } from 'astro:assets'; import { getCollection, getEntry } from 'astro:content'; import Base from '../../layouts/Base.astro'; import FD from '../../data/scripts.json';
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const P = await Promise.all((await getCollection('process')).sort((a, b) => a.data.order - b.data.order).map(async (e) => ({ id: e.id, p: e.data, t: (await getEntry('targets', e.id))!.data })));
+const path = [
+  ['Capture', 'The DWARF 3 takes one short exposure after another. A single frame is dark and full of grain.'],
+  ['Stack', 'The frames are lined up on their stars and averaged. The light adds up and the grain fades.'],
+  ['Clean', 'The glow of the sky is measured and subtracted, and the noise is calmed.'],
+  ['Separate', 'Hydrogen and oxygen are pulled apart. Stars and nebula become two pictures.'],
+  ['Colour', 'Each gas is given a colour. For narrowband pictures this is a choice.'],
+  ['Finish', 'The faint parts are lifted, the stars go back, and the last changes are made by eye.'],
+  ['Into 3D', 'Stars are matched to Gaia, which gives each one a distance.'],
+];
+const words: [string, [string, string][]][] = [
+  ['Collecting light', [
+    ['Gain', 'How strongly the sensor amplifies the light it catches. All of the target pictures with a recorded gain were taken at 60.'],
+    ['Duo-Band filter', 'Lets through two narrow colours, from hydrogen and from oxygen, and blocks most of the rest. It records no sulphur.'],
+    ['Astro filter', 'Lets through a broad range of light. Used for galaxies and star clusters, which shine in every colour.'],
+    ['Dark frame', 'A picture of nothing, at the same exposure and gain. It holds only the pattern of the sensor, so it can be subtracted.'],
+  ]],
+  ['Adding it up', [
+    ['Registration', 'Finding the same stars in every frame and shifting each frame until they line up.'],
+    ['Sigma clipping', 'For each pixel, any frame that is far from the others is ignored. This is how most satellites and planes disappear. I use the Winsorized kind, at 3 sigma.'],
+    ['Stacking', 'Averaging the frames. Four times as many frames gives half the noise.'],
+  ]],
+  ['Cleaning', [
+    ['Sky model', 'A smooth map of the background glow, made from blocks of sky with no galaxy and no stars in them. Subtract it and the sky is even.'],
+    ['NL-Bayes', 'The noise reduction in Siril. It compares small patches that look alike and keeps what they share.'],
+    ['Colour-only smoothing', 'Blurs the colour and leaves the brightness alone. Detail lives in the brightness, so nothing looks softer.'],
+    ['StarNet2', 'A neural network that removes stars. What it takes away becomes a picture of the stars alone.'],
+  ]],
+  ['Colour', [
+    ['HOO', 'Hydrogen as red, oxygen as both green and blue. The most natural of the narrowband mixes.'],
+    ['Dynamic Foraxx', 'A mix that changes across the picture with the strength of each gas.'],
+    ['Leak removal', 'A one-shot colour sensor lets some hydrogen into the green and blue pixels. That share is measured and subtracted from the oxygen.'],
+    ['Average star is white', 'Add up many stars and call the result white. A simple way to balance colour without a catalogue.'],
+  ]],
+  ['Finishing', [
+    ['Stretch', 'Lifts the faint parts a lot and the bright parts a little. Before it, a stacked picture looks almost black.'],
+    ['Richardson-Lucy', 'Works out how a point of light was blurred, and undoes some of it. Too much leaves dark rings round the stars.'],
+    ['Screen blend', 'Lays one picture over another as light on light. It can brighten but never darken.'],
+  ]],
+];
+---
+<Base title="The darkroom | Joydeep Mitra Astrophotography" description="How each photograph was made, step by step, from the telescope to the 3D view, with the scripts and instructions to download."><div class="page dark"><h1>The darkroom</h1><p class="lead">How each picture was made, from the first frame to the 3D view. Every step is written down, and you can take the scripts with you.</p>
+<nav class="jump mono" aria-label="On this page"><a href="#path">The path</a><a href="#pictures">Each picture</a><a href="#words">The methods</a><a href="#downloads">Downloads</a></nav>
+<section id="path"><h2 class="sec">The path</h2><ol class="path">{path.map(([t, d]) => <li><h3>{t}</h3><p>{d}</p></li>)}</ol></section>
+<section id="pictures"><h2 class="sec">Each picture, step by step</h2><div class="grid">{P.map(({ id, p, t }) => <a href={`${b}darkroom/${id}/`}><Picture fallbackFormat="webp" src={t.image} widths={[400, 800]} sizes="(max-width:760px) 92vw, 24vw" formats={['avif', 'webp']} alt="" /><h3>{p.title}</h3><p class="mono dim">{p.look}, {p.steps.length + (p.three ? 1 : 0)} steps</p></a>)}<a class="txtile" href={`${b}darkroom/3d/`}><h3>How the 3D is made</h3><p class="dim">From a flat photograph to something you can turn.</p></a></div></section>
+<section id="words"><h2 class="sec">The methods, in plain words</h2>{words.map(([h, l]) => <div class="ch wordset"><h3>{h}</h3><dl>{l.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl></div>)}</section>
+<section id="downloads"><h2 class="sec">Downloads</h2><p class="lead">The scripts were written for the DWARF 3 and run on a Mac, with Siril, StarNet2 and Python. Start with the read me file inside.</p><p class="dl"><a class="btn" href={`${b}downloads/astro-scripts.zip`} download>All scripts (.zip)</a></p>
+<div class="ch"><h3>Instructions</h3><ul class="files">{P.map(({ id, p }) => <li><a href={`${b}darkroom/${id}.md`} download={`${id}-instructions.md`}>{p.title}</a><span>{p.look}</span></li>)}</ul></div>
+<div class="ch"><h3>Single scripts</h3><ul class="files">{Object.entries(FD).map(([f, d]) => <li><a class="mono" href={`${b}downloads/scripts/${f}`} download>{f}</a><span>{d}</span></li>)}</ul></div></section>
+<section><h2 class="sec">Learned the hard way</h2><ul class="lessons"><li>Do not stretch a stack that is already stretched.</li><li>A perfectly flat black sky breaks the next tool.</li><li>Heavy sharpening and clarity make blotches.</li><li>Stars live on their own layer.</li></ul></section>
+</div></Base>
