@@ -1,0 +1,6 @@
+---
+import { Picture } from 'astro:assets'; const { c } = Astro.props; const p = { widths: [600, 1100, 1700], sizes: '100vw' };
+---
+<div class="cmp" data-cmp style="--x:50%"><div class="cmpi"><Picture fallbackFormat="webp" src={c.after} {...p} formats={['avif', 'webp']} alt={`${c.afterLabel} version`} /><Picture fallbackFormat="webp" src={c.before} {...p} formats={['avif', 'webp']} class="b4" alt={`${c.beforeLabel} version of the same field`} /><i aria-hidden="true"></i><span class="mono l" aria-hidden="true">{c.beforeLabel}</span><span class="mono r" aria-hidden="true">{c.afterLabel}</span>
+<input type="range" min="0" max="100" step="0.5" value="50" aria-label={`Slide between ${c.beforeLabel} and ${c.afterLabel}`} /></div></div>
+<script>document.querySelectorAll<HTMLElement>('[data-cmp]').forEach((d) => { const r = d.querySelector('input')!; const u = () => { d.style.setProperty('--x', r.value + '%'); r.setAttribute('aria-valuetext', `${Math.round(+r.value)} percent ${d.querySelector('.l')!.textContent}`); }; r.addEventListener('input', u); u(); });</script>
