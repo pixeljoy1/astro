@@ -1,5 +1,6 @@
 ---
-order: 0
+order: 8
+finale: true
 name: "Orion Nebula"
 catalogue: "M42"
 constellation: "Orion"
