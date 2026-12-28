@@ -4,7 +4,7 @@ dist
 .DS_Store
 # private working notes
 CLAUDE.md
-content/
-mockups/
-storyboard/
+/content/
+/mockups/
+/storyboard/
 .claude/
