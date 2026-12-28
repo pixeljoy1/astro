@@ -3,7 +3,7 @@ import { Picture } from 'astro:assets'; import { getCollection, getEntry, render
 import Base from '../../layouts/Base.astro'; import Card from '../../components/Card.astro'; import Compare from '../../components/Compare.astro'; import Morph from '../../components/Morph.astro';
 export async function getStaticPaths() { const T = (await getCollection('targets')).sort((a, b) => a.data.order - b.data.order); return T.map((e, i) => ({ params: { slug: e.id }, props: { e, prev: T[(i + T.length - 1) % T.length], next: T[(i + 1) % T.length] } })); }
 const { e, prev, next } = Astro.props; const t = e.data; const { Content } = await render(e); const proc = await getEntry('process', e.id); const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const inside = [t.volume && [`3d/#${e.id}`, `Turn the ${t.name} in 3D`], e.id === 'andromeda' && ['3d/#andromeda', 'Fall into Andromeda'], t.map && [`3d/#fly-${e.id}`, 'Fly to it from the Himalayas']].filter(Boolean) as string[][];
+const inside = [t.volume && [`3d/#${e.id}`, `Turn the ${t.name} in 3D`], e.id === 'andromeda' && ['3d/#andromeda', 'Fall into Andromeda'], t.map && [`3d/#fly-${e.id}`, 'Fly to it from the Himalayas, North India']].filter(Boolean) as string[][];
 ---
 <Base title={`${t.name}, ${t.catalogue} | Joydeep Mitra Astrophotography`} description={t.line} og={t.image}><article class="page story">
 <div class="title"><h1>{t.name}</h1><p class="mono dim">{[t.catalogue, t.constellation, t.date].filter(Boolean).join(' / ')}</p></div>

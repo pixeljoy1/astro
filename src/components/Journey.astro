@@ -9,11 +9,11 @@ const fin = list.find(({ data: t }: any) => t.finale)?.data.name;
 ---
 <section class="jny" id="flight" data-journey data-base={b} style={`--n:${list.length + 1}`} data-sky="The Himalayas|North India|">
 <div class="js">
-<canvas tabindex="0" role="img" aria-label="Interactive 3D flight from the Himalayas in North India to each photograph. Drag or use the arrow keys to look around, plus and minus to zoom."></canvas>
-<p class="odo mono" aria-hidden="true"><span>From the Himalayas</span><b data-odo></b></p>
+<canvas tabindex="0" role="img" aria-label="Interactive 3D flight from the Himalayas, North India to each photograph. Drag or use the arrow keys to look around, plus and minus to zoom."></canvas>
+<p class="odo mono" aria-hidden="true"><span>From the Himalayas, North India</span><b data-odo></b></p>
 {[10, 100, 1000, 10000, 100000, 1000000].map((l) => <span class="jr" data-ring={l} aria-hidden="true">{say(l)}</span>)}
-<span class="jr" data-home aria-hidden="true">Himalayas</span>
-<div class="jp on"><h1>The flight from the Himalayas in North India</h1><p>Start above the mountains, at the hour when most of these targets stand high overhead. Scroll to leave the ground and fly out to each one, nearest first{fin ? `, then come back towards home for the ${fin}` : ''}.</p><p class="fine">The stars and distances are real. The depth inside each picture is an artistic interpretation.</p></div>
+<span class="jr" data-home aria-hidden="true">Himalayas, North India</span>
+<div class="jp on"><h1>The flight from the Himalayas, North India</h1><p>Start above the mountains, at the hour when most of these targets stand high overhead. Scroll to leave the ground and fly out to each one, nearest first{fin ? `, then come back towards home for the ${fin}` : ''}.</p><p class="fine">The stars and distances are real. The depth inside each picture is an artistic interpretation.</p></div>
 {list.map(({ id, data: t }: any) => <div class="jp" data-ra={t.ra} data-dec={t.dec} data-ly={t.ly} data-map={t.map} data-id={id} data-name={t.name}><Picture src={t.image} widths={[700]} formats={['avif', 'webp']} fallbackFormat="webp" alt={t.alt} /><h2>{t.name}</h2><p class="mono ly">{t.distance ?? say(t.ly).replace('ly', 'light years')}</p><p>{t.ly > 1e5 ? 'A whole galaxy, far outside our own. The single stars around it in the picture belong to the Milky Way, and stand in front of it.' : t.line}</p>{(t.date || t.place) && <p class="fine">{[t.date, t.place?.split(',').slice(0, 2).join(',')].filter(Boolean).join('. ')}</p>}<p class="go"><a href={`${b}targets/${id}/`}>See the photograph</a>{t.volume && <a href={`#${id}`}>Turn it in 3D</a>}{id === 'andromeda' && <a href="#andromeda">Fall into it</a>}</p></div>)}
 <div class="jp"><h2>All {words} at once</h2><p>Earth is the small globe. Each ring is ten times farther away than the last. Drag to turn the whole map, and touch a picture to fly to it.</p><p class="fine">Pictures are enlarged so you can see them, and close neighbours are set slightly apart.</p></div>
 {list.map(({ data: t }: any) => <button class="jl" data-label tabindex="-1" aria-hidden="true">{short(t.name)}<small>{say(t.ly)}</small></button>)}

@@ -1,9 +1,9 @@
 ---
 import { getCollection } from 'astro:content'; import Base from '../../layouts/Base.astro'; import Journey from '../../components/Journey.astro'; import Fall from '../../components/Fall.astro'; import Volume from '../../components/Volume.astro'; import fall from '../../assets/fall.webp';
 const all = await getCollection('targets'), T = all.filter((e) => e.data.volume).sort((a, b) => a.data.order - b.data.order), b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const chapters = [['flight', 'The flight from the Himalayas'], ['andromeda', 'Into Andromeda'], ...T.map((e) => [e.id, e.data.name]), ['lines', 'What the lines mean']];
+const chapters = [['flight', 'The flight from the Himalayas, North India'], ['andromeda', 'Into Andromeda'], ...T.map((e) => [e.id, e.data.name]), ['lines', 'What the lines mean']];
 ---
-<Base title="3D | Joydeep Mitra Astrophotography" description="One long scroll: leave the ground in the Himalayas in North India, fly to every photograph, fall into Andromeda, then turn the nebulae in 3D." og={fall}>
+<Base title="3D | Joydeep Mitra Astrophotography" description="One long scroll: leave the ground in the Himalayas, North India, fly to every photograph, fall into Andromeda, then turn the nebulae in 3D." og={fall}>
 <nav class="chap mono" aria-label="3D chapters">{chapters.map(([id, n]) => <a href={`#${id}`} aria-label={n}><span aria-hidden="true">{n}</span></a>)}</nav>
 <Journey targets={all} />
 <Fall />

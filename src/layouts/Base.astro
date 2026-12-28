@@ -29,7 +29,7 @@ const card = await getImage({ src: og, width: 1200, format: 'jpg' });
 <header><div class="brand"><a href={b} aria-label="Home"><img src={sig.src} width={sig.width} height={sig.height} alt="Joydeep Mitra Astrophotography" /></a><span class="pill">{VERSION}</span></div>
 <nav aria-label="Main"><details class="dd" data-dd><summary aria-current={cur('targets/')}>Targets</summary><div class="menu">{T.map((t) => <a href={`${b}targets/${t.id}/`} aria-current={cur(`targets/${t.id}/`)}><img src={t.th.src} width="64" height="64" alt="" loading="lazy" /><span>{t.name}<small class="mono">{t.catalogue}, {t.constellation}</small></span></a>)}</div></details><details class="more" data-dd open><summary>Menu</summary><div>{links.map(([h, n]) => <a href={b + h} aria-current={cur(h)}>{n}</a>)}</div></details></nav></header>
 <main id="main"><slot /></main>
-<footer><p>Photographs by Joydeep Mitra. Most were made with a DWARF 3 smart telescope in Himachal Pradesh.</p><p style="margin-top:8px;font-size:14px">Star positions and distances: ESA Gaia DR3 (Gaia DPAC), with the brightest stars from Hipparcos.</p></footer>
+<footer><p>Photographs by Joydeep Mitra. Most were made with a DWARF 3 smart telescope in the Himalayas, North India.</p><p style="margin-top:8px;font-size:14px">Star positions and distances: ESA Gaia DR3 (Gaia DPAC), with the brightest stars from Hipparcos.</p></footer>
 <script>
 const D = [...document.querySelectorAll<HTMLDetailsElement>('[data-dd]')], more = document.querySelector<HTMLDetailsElement>('.more')!, mq = matchMedia('(max-width:860px)');
 const fit = () => { more.open = !mq.matches; }; mq.addEventListener('change', fit); fit();
