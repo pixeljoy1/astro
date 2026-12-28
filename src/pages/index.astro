@@ -1,0 +1,36 @@
+---
+import { Picture } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro'; import Morph from '../components/Morph.astro'; import Card from '../components/Card.astro';
+import hero from '../assets/california_clean.webp'; import jispa from '../assets/jispa.webp'; import dal from '../assets/dalhousie.webp'; import trails from '../assets/trails.webp';
+const T = (await getCollection('targets')).sort((a, b) => a.data.order - b.data.order);
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const W = [700, 1300, 2200];
+const land = [[jispa, 'tall', 'Snowy valley at Jispa with a river bending between pine slopes and rock walls', 'The land under the sky', 'Inspiration Point, Jispa, photographed with a drone on 6 December.', 'Jispa', '6 Dec 2026'], [dal, 'wide', 'Storm light over the Dalhousie valley with snow on the ranges behind', 'Dalhousie', 'The Pir Panjal and Dhauladhar ranges, seen from the town.', 'Dalhousie', 'Himachal Pradesh'], [trails, 'wide', 'Star trails curving over the snowy Dhauladhar range with town lights below', 'Then let the sky turn', '563 frames of ten seconds, on the night of 19 December. Each line is one star, drawn by the turning Earth.', 'Dhauladhar', '19 Dec 2026']] as const;
+---
+<Base title="Joydeep Mitra Astrophotography" description="Nebulae and galaxies photographed from Naggar in the Himalaya, and how each image was made.">
+<section class="stage cover" data-sky="California Nebula|RA 60.81  Dec +36.37|Perseus"><Picture fallbackFormat="webp" src={hero} widths={W} sizes="100vw" formats={['avif', 'webp']} loading="eager" fetchpriority="high" alt="California Nebula, a diagonal band of orange and gold gas with a teal glow at one side" />
+<div class="txt"><h1 style="max-width:13ch">Light that left long before we looked.</h1><p>Astrophotography from Naggar in the Himalaya, by Joydeep Mitra.</p><p class="note">California Nebula. The teal is an artistic accent, not a measured colour.</p></div></section>
+<section class="flow full" data-sky="Naggar|Himachal Pradesh|December 2026"><div class="two"><h2>One cottage, one small telescope, one December</h2><div><p>Most of these images were made at Treetops Cottage in Naggar during December 2026, with a DWARF 3 smart telescope.</p><p>I put the sky there at Bortle 4 on a scale where 1 is pristine and 9 is a city centre. The first night was in Haripur, at Bortle 3. Both numbers are my own estimates.</p><p>For nebulae I use a Duo-Band filter. It lets through the light of hydrogen and oxygen and blocks most of the rest, including much of the glow from towns. It does not help with galaxies or star clusters, which shine in every colour. Those need a dark sky.</p></div></div></section>
+<div id="nights"></div>
+{T.map(({ id, data: t }) => t.palettes ? (
+<section class="flow full" data-sky={`${t.name}|RA ${t.ra.toFixed(2)}  Dec +${t.dec.toFixed(2)}|${t.date ?? t.constellation}`}><div class="data"><Morph /><div><h2>{t.name}</h2><p style="margin-top:20px">{t.line}</p><p class="dim" style="margin-top:14px">{t.colour}</p><Card t={t} /><p style="margin-top:26px"><a href={`${b}targets/${id}/`}>Explore the {t.name}</a></p></div></div></section>
+) : (
+<section class:list={['stage', t.image.height > t.image.width * .9 ? 'tall' : 'wide']} data-sky={`${t.name}|RA ${t.ra.toFixed(2)}  Dec +${t.dec.toFixed(2)}|${t.date ?? t.constellation}`}><Picture fallbackFormat="webp" src={t.image} widths={W.filter((w) => w <= t.image.width)} sizes="100vw" formats={['avif', 'webp']} alt={t.alt} />
+<div class="txt"><h2>{t.name}</h2><p>{t.line}</p><p><a href={`${b}targets/${id}/`}>Explore the {t.name}</a></p></div></section>))}
+{land.map(([src, c, alt, h, p, n, d]) => <section class={`stage ${c}`} data-sky={`${n}|${d}|`}><Picture fallbackFormat="webp" src={src} widths={W.filter((w) => w <= src.width)} sizes="100vw" formats={['avif', 'webp']} alt={alt} /><div class="txt"><h2>{h}</h2><p>{p}</p></div></section>)}
+<section class="flow" data-sky="The darkroom|Siril, StarNet, Astro Wizard|"><h2>The darkroom</h2><p style="margin-top:24px">A nebula arrives as a dark, noisy stack of frames. These are the main recipes that turn it into a picture.</p>
+<ol class="recipes">
+<li><h3>Galaxy, kept plain</h3><p>Subtract the sky glow, calm the noise, balance the colour on the average star, then stretch by hand. For M31 and M33.</p></li>
+<li><h3>Natural HOO</h3><p>Split the stack into hydrogen and oxygen. Hydrogen becomes red, oxygen becomes blue. Take the stars off first and put them back last.</p></li>
+<li><h3>Dynamic Foraxx</h3><p>Blend hydrogen and oxygen by how strong each one is. Copper outside, steel blue within, stars held to small points.</p></li>
+<li><h3>Gold and blue</h3><p>Hydrogen as gold, oxygen as blue. It looks like a Hubble palette, but a Duo-Band filter records no sulphur, so it is not a true one.</p></li>
+</ol>
+<ul class="lessons"><li>Do not stretch a stack that is already stretched.</li><li>A perfectly flat black sky breaks the next tool.</li><li>Heavy sharpening and clarity make blotches.</li><li>Stars live on their own layer.</li></ul></section>
+<div slot="after" class="sky mono" aria-hidden="true"><b></b><span></span><span class="x"></span></div>
+</Base>
+<script>
+const S = [...document.querySelectorAll<HTMLElement>('[data-sky]')], o = document.querySelectorAll<HTMLElement>('.sky>*'); let last = -1;
+const k = () => { let i = 0; S.forEach((e, j) => { if (e.getBoundingClientRect().top <= innerHeight / 2) i = j; }); if (i !== last) { last = i; S[i].dataset.sky!.split('|').forEach((v, j) => (o[j].textContent = v)); } };
+addEventListener('scroll', k, { passive: true }); k();
+</script>

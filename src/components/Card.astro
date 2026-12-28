@@ -1,0 +1,5 @@
+---
+const { t } = Astro.props;
+const rows = [['Target', `${t.name}, ${t.catalogue}`], ['Constellation', t.constellation], ['Distance', t.distance], ['Date', t.date], ['Place', t.place], ['Sky', t.sky], ['Filter', t.filter], ['Frames', t.frames], ['Total', t.total], ['Gain', t.gain], ['Telescope', 'DWARF 3']].filter((r) => r[1]);
+---
+<dl class="card">{rows.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>

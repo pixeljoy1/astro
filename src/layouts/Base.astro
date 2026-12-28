@@ -1,0 +1,30 @@
+---
+import '../styles/site.css';
+import { getImage } from 'astro:assets';
+import { VERSION } from '../version';
+import sig from '../assets/signature.webp';
+import og0 from '../assets/california_clean.webp';
+const { title, description, og = og0 } = Astro.props;
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const card = await getImage({ src: og, width: 1200, format: 'jpg' });
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>{title}</title><meta name="description" content={description} />
+<meta name="version" content={VERSION} /><meta name="theme-color" content="#07080c" />
+<link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+<meta property="og:title" content={title} /><meta property="og:description" content={description} />
+<meta property="og:image" content={new URL(card.src, Astro.site)} /><meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2307080c'/><path d='M16 3l2 11 11 2-11 2-2 11-2-11-11-2 11-2z' fill='%23e0a458'/></svg>" />
+<link rel="preload" href={`${b}fonts/fraunces-latin-opsz-normal.woff2`} as="font" type="font/woff2" crossorigin />
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="brand"><a href={b} aria-label="Home"><img src={sig.src} width={sig.width} height={sig.height} alt="Joydeep Mitra Astrophotography" /></a><span class="pill">{VERSION}</span></div>
+<nav aria-label="Main"><a href={`${b}#nights`}>The nights</a><a href={`${b}gallery/`}>Gallery</a></nav></header>
+<main id="main"><slot /></main>
+<footer><p>Photographs by Joydeep Mitra. Made with a DWARF 3 smart telescope in Himachal Pradesh.</p></footer>
+<slot name="after" />
+</body></html>

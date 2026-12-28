@@ -1,0 +1,12 @@
+---
+import { Picture } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro'; import Card from '../../components/Card.astro'; import Morph from '../../components/Morph.astro';
+export async function getStaticPaths() { return (await getCollection('targets')).map((e) => ({ params: { slug: e.id }, props: { e } })); }
+const { e } = Astro.props; const t = e.data; const { Content } = await render(e);
+---
+<Base title={`${t.name}, ${t.catalogue} | Joydeep Mitra Astrophotography`} description={t.line} og={t.image}>
+<div class="page"><h1>{t.name}</h1>
+{t.palettes ? <div style="margin:44px 0"><Morph /></div> : <Picture fallbackFormat="webp" src={t.image} widths={[700, 1300, 2200].filter((w) => w <= t.image.width)} sizes="100vw" formats={['avif', 'webp']} loading="eager" alt={t.alt} />}
+<div class="two"><div><p>{t.line}</p><Content /><p><b style="font-weight:500">About the colour.</b> {t.colour}</p></div><Card t={t} /></div></div>
+</Base>

@@ -1,0 +1,17 @@
+---
+import { Picture } from 'astro:assets';
+import h from '../assets/ros_hoo.webp'; import f from '../assets/ros_foraxx.webp'; import g from '../assets/ros_gold.webp';
+const p = { widths: [480, 900, 1500], sizes: '(max-width:760px) 92vw, 58vh', formats: ['avif', 'webp'] as const };
+---
+<div class="morphbox" data-morph>
+<div class="morph"><Picture fallbackFormat="webp" src={h} {...p} formats={['avif','webp']} alt="Rosette Nebula, a ring of gas around a dark centre with a star cluster" /><Picture fallbackFormat="webp" src={f} {...p} formats={['avif','webp']} class="f" alt="" /><Picture fallbackFormat="webp" src={g} {...p} formats={['avif','webp']} class="g" alt="" /></div>
+<label class="mono" for="pal">Drag to change the palette</label>
+<input id="pal" type="range" min="0" max="100" value="0" />
+<div class="stops mono" aria-hidden="true"><span>Natural HOO</span><span>Foraxx</span><span>Gold and blue</span></div>
+</div>
+<script>
+const box = document.querySelector<HTMLElement>('[data-morph]')!, r = box.querySelector('input')!, s = box.querySelectorAll<HTMLElement>('.stops span');
+const f = box.querySelector<HTMLElement>('.f')!, g = box.querySelector<HTMLElement>('.g')!;
+const u = () => { const v = +r.value, n = Math.round(v / 50); f.style.opacity = String(Math.min(1, v / 50)); g.style.opacity = String(Math.max(0, (v - 50) / 50)); s.forEach((e, i) => (e.style.color = i === n ? 'var(--amber)' : '')); r.setAttribute('aria-valuetext', s[n].textContent!); };
+r.addEventListener('input', u); u();
+</script>
