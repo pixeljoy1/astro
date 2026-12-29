@@ -1,0 +1,8 @@
+// How each nebula is shaped in 3D: its distance, the depth range shown, and the interpreted body of the gas.
+export type Shape = { ly: number; near: number; far: number; c: [number, number]; r: number; shell: number; thick: number; relief: number; gain: number; tilt: number };
+export const SHAPES: Record<string, Shape> = {
+  rosette: { ly: 4700, near: 400, far: 16000, c: [0.52, 0.5], r: 0.42, shell: 0.3, thick: 0.05, relief: 0.2, gain: 1.15, tilt: 0 },
+  ic1805: { ly: 7000, near: 400, far: 20000, c: [0.46, 0.5], r: 0.48, shell: 0.22, thick: 0.05, relief: 0.24, gain: 1.15, tilt: 0 },
+  ngc1499: { ly: 1000, near: 150, far: 7000, c: [0.6, 0.5], r: 0.6, shell: 0.06, thick: 0.055, relief: 0.34, gain: 1.2, tilt: 0.25 },
+  m45: { ly: 442, near: 100, far: 4000, c: [0.52, 0.5], r: 0.4, shell: 0.05, thick: 0.05, relief: 0.26, gain: 1.5, tilt: 0.1 },
+};
