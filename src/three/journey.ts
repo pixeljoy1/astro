@@ -49,14 +49,16 @@ export async function mountJourney(root: HTMLElement) {
     scene.add(new Points(pin, new ShaderMaterial({ ...add, uniforms: { px }, vertexShader: 'uniform float px; varying vec3 k; void main(){ k = vec3(1., .72, .4); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); gl_PointSize = 22. * px; }', fragmentShader: ptF }))); }
 
   // The photographs
-  type Pic = { i: number; map: string; name: string; ly: number; ra: number; dec: number; dir: Vector3; pos: Vector3; q: Quaternion; w: number; h: number; far: boolean; g: Group; gas: ShaderMaterial; pts: ShaderMaterial; asked: boolean; fr: LineBasicMaterial; beam: LineBasicMaterial; a: number; out: Vector3; half: number; out2: [number, number] };
+  type Pic = { i: number; map: string; name: string; ly: number; ra: number; dec: number; dir: Vector3; pos: Vector3; up: Vector3; q: Quaternion; w: number; h: number; far: boolean; g: Group; gas: ShaderMaterial; pts: ShaderMaterial; asked: boolean; fr: LineBasicMaterial; beam: LineBasicMaterial; a: number; out: Vector3; half: number; out2: [number, number] };
   const look = (eye: Vector3, to: Vector3, up: Vector3) => new Quaternion().setFromRotationMatrix(new Matrix4().lookAt(eye, to, up)), NORTH = new Vector3(0, 1, 0), O = new Vector3();
+  // The top of most pictures is north. A turned picture says where its top points, so it still sits right on the sky.
+  const upOf = (ra: number, dec: number, turn: number) => { const t = (turn * Math.PI) / 180, e = at(ra + 90, 0), n = at(ra, dec + 90); return n.multiplyScalar(Math.cos(t)).addScaledVector(e, Math.sin(t)); };
   const pics: Pic[] = panels.filter((e) => e.dataset.map).map((e, i) => {
     const d = e.dataset, dir = at(+d.ra!, +d.dec!), ly = +d.ly!, pos = dir.clone().multiplyScalar(radius(ly)), far = ly > 1e5, w = far ? 7 : 3.4, h = w * 0.5625, g = new Group();
     const gas = new ShaderMaterial({ ...add, depthTest: false, side: BackSide, uniforms: { map: { value: null }, a: { value: 0 }, d0: { value: 1 }, steps: { value: 26 }, box: { value: new Vector3(w / 2, h / 2, w * (far ? 0.07 : 0.2)) }, eye: { value: new Vector3() } }, vertexShader: gasV, fragmentShader: gasF });
     const pts = new ShaderMaterial({ ...add, depthTest: false, uniforms: { px, a: { value: 0 }, d0: gas.uniforms.d0, big: { value: 1 } }, vertexShader: 'attribute vec3 col; attribute float s; uniform float px, a, d0, big; varying vec3 k; void main(){ vec3 p = position; p.xy *= 1. - p.z / d0; k = col * a * min(1., .35 + s); gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.); gl_PointSize = (1.6 + 7. * s) * big * px; }', fragmentShader: ptF });
-    g.position.copy(pos); g.quaternion.copy(look(O, pos, NORTH)); g.visible = false; scene.add(g);
-    return { i: i + 1, map: d.map!, name: d.name!, ly, ra: +d.ra!, dec: +d.dec!, dir, pos, q: g.quaternion.clone(), w, h, far, g, gas, pts, asked: false, fr: new LineBasicMaterial({ color: raw(0x7fc8d6), transparent: true, opacity: 0, depthTest: false }), beam: new LineBasicMaterial({ color: raw(0xe0a458), transparent: true, opacity: 0, depthTest: false }), a: 0, out: pos.clone(), half: 0, out2: [0, 0] };
+    g.position.copy(pos); const up = upOf(+d.ra!, +d.dec!, +(d.turn ?? 0)); g.quaternion.copy(look(O, pos, up)); g.visible = false; scene.add(g);
+    return { i: i + 1, map: d.map!, name: d.name!, ly, ra: +d.ra!, dec: +d.dec!, dir, pos, up, q: g.quaternion.clone(), w, h, far, g, gas, pts, asked: false, fr: new LineBasicMaterial({ color: raw(0x7fc8d6), transparent: true, opacity: 0, depthTest: false }), beam: new LineBasicMaterial({ color: raw(0xe0a458), transparent: true, opacity: 0, depthTest: false }), a: 0, out: pos.clone(), half: 0, out2: [0, 0] };
   });
   const LAST = pics.length + 1, loader = new TextureLoader();
   const ask = (P: Pic) => { if (P.asked) return; P.asked = true;
@@ -74,7 +76,7 @@ export async function mountJourney(root: HTMLElement) {
       size(); dirty = 4;
     }).catch(console.error); };
 
-  // Overview axes: Z points at the middle of the seven, U is the other axis of the map plane
+  // Overview axes: Z points at the middle of all the pictures, U is the other axis of the map plane
   const Z = pics.reduce((v, P) => v.add(P.dir), new Vector3()).normalize(), U = NORTH.clone().addScaledVector(Z, -NORTH.dot(Z)).normalize(), SIDE = new Vector3().crossVectors(Z, U).normalize(), rMax = Math.max(...pics.map((P) => P.pos.length()));
   const lineMat = new LineBasicMaterial({ color: raw(0xe0a458), transparent: true, opacity: 0, depthWrite: false }), lg = new BufferGeometry(), lp = new Float32Array(pics.length * 6); lg.setAttribute('position', new BufferAttribute(lp, 3)); const lines = new LineSegments(lg, lineMat); lines.frustumCulled = false; scene.add(lines);
   const ringMat = new LineBasicMaterial({ color: raw(0x4fb3c4), transparent: true, opacity: 0, depthWrite: false }), ringG = new Group(); scene.add(ringG);
@@ -88,7 +90,7 @@ export async function mountJourney(root: HTMLElement) {
     const tv = Math.tan((FOV * Math.PI) / 360), th = tv * cam.aspect, fit = (w: number, h: number) => Math.max(w / (2 * th * (tall ? 0.98 : 0.68)), h / (2 * tv * (tall ? 0.55 : 0.74)));
     let side = sun.clone().addScaledVector(N, -sun.dot(N)).normalize(); side = side.multiplyScalar(0.55).addScaledVector(new Vector3().crossVectors(N, side), 0.83).normalize();
     const s: Stop[] = [], e0 = N.clone().multiplyScalar(tall ? 3.4 : 2.7).addScaledVector(side, tall ? 3.8 : 2.7), t0 = N.clone().multiplyScalar(0.12); s.push({ p: e0, q: look(e0, t0, N), d: e0.distanceTo(t0) });
-    pics.forEach((P) => { const d = fit(P.w, P.h), p = P.dir.clone().multiplyScalar(P.pos.length() - d); P.gas.uniforms.d0.value = d; s.push({ p, q: look(p, P.pos, NORTH), d }); });
+    pics.forEach((P) => { const d = fit(P.w, P.h), p = P.dir.clone().multiplyScalar(P.pos.length() - d); P.gas.uniforms.d0.value = d; s.push({ p, q: look(p, P.pos, P.up), d }); });
     const mid = Z.clone().multiplyScalar(rMax * (tall ? 0.52 : 0.56)), d = tall ? fit(112, 185) : fit(205, 128), p = mid.clone().addScaledVector(SIDE, d * 0.95).addScaledVector(tall ? Z : U, d * 0.24); s.push({ p, q: look(p, mid, tall ? Z : U), d }); stops = s; dirty = 4;
     // In the map, neighbours that would overlap on screen are nudged apart
     const oq = s[LAST].q, X = new Vector3(1, 0, 0).applyQuaternion(oq), Y = new Vector3(0, 1, 0).applyQuaternion(oq), F = new Vector3(0, 0, -1).applyQuaternion(oq), t = new Vector3(), at2 = (P: Pic) => { t.copy(P.out).sub(p); const z = t.dot(F) / d; return [t.dot(X) / z, t.dot(Y) / z]; }; pics.forEach((P) => P.out.copy(P.pos));

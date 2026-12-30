@@ -16,8 +16,10 @@ const w = WCS[id as keyof typeof WCS], wide = s.ly * Math.tan((w.w / 60) * Math.
 <noscript><p>The 3D view needs JavaScript. The photograph and its data are on this page.</p></noscript>
 </div>
 <script>
-document.querySelectorAll<HTMLElement>('[data-volume]').forEach((el) => {
+const views = document.querySelectorAll<HTMLElement>('[data-volume]'), gl = !!views.length && !!document.createElement('canvas').getContext('webgl2');
+views.forEach((el) => {
   const fail = () => el.classList.add('fail');
-  new IntersectionObserver((es, io) => { if (!es.some((e) => e.isIntersecting)) return; io.disconnect(); if (!document.createElement('canvas').getContext('webgl2')) return fail(); import('../three/volume').then((m) => m.mountVolume(el)).catch((e) => { console.error(e); fail(); }); }, { rootMargin: '900px' }).observe(el);
+  if (!gl) return fail(); // known at once, so the page does not change height later
+  new IntersectionObserver((es, io) => { if (!es.some((e) => e.isIntersecting)) return; io.disconnect(); import('../three/volume').then((m) => m.mountVolume(el)).catch((e) => { console.error(e); fail(); }); }, { rootMargin: '900px' }).observe(el);
 });
 </script>

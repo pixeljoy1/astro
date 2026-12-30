@@ -16,7 +16,7 @@ export async function mountSky(menu: HTMLElement) {
   const proj = (r: number, d: number): [number, number, number] => { const a = (r - ra) * RAD, sd = Math.sin(d * RAD), cd = Math.cos(d * RAD), ca = Math.cos(a), z = s0 * sd + c0 * cd * ca, k = 2 / (1 + Math.max(z, -0.9)); return [-k * cd * Math.sin(a), -k * (c0 * sd - s0 * cd * ca), z]; };
   const small = () => clamp(Math.min(W, H) * 0.08, 21, 50), big = () => clamp(Math.min(W, H) * 0.17, 46, 104);
   const size = () => { W = stage.clientWidth || 1; H = stage.clientHeight || 1; const p = Math.min(2, devicePixelRatio); cv.width = W * p; cv.height = H * p; c.setTransform(p, 0, 0, p, 0, 0);
-    const keep: Pt = [ra, dec]; [ra, dec] = HOME; aim(); const mx = small() + 26, my = small() + (H < 420 ? 34 : 62); S = Math.min(...T.map((t) => { const [x, y] = proj(t.ra, t.dec); return Math.min((W / 2 - mx) / Math.abs(x), (H / 2 - my) / Math.abs(y)); })); [ra, dec] = keep; wake(); };
+    const keep: Pt = [ra, dec]; [ra, dec] = HOME; aim(); const mx = small() + 26, my = small() + (H < 420 ? 34 : W < 600 ? 88 : 62); S = Math.min(...T.map((t) => { const [x, y] = proj(t.ra, t.dec); return Math.min((W / 2 - mx) / Math.abs(x), (H / 2 - my) / Math.abs(y)); })); [ra, dec] = keep; wake(); };
 
   const pick = (i: number, swing = false) => {
     if (i !== act) { act = i; T.forEach((t, j) => t.el.classList.toggle('on', j === i)); rows.forEach((r, j) => r.classList.toggle('on', j === i)); const t = T[i]; cap.innerHTML = ''; if (t) { const b = document.createElement('b'), s = document.createElement('small'); b.textContent = t.name; s.textContent = t.sub; cap.append(b, s); } }

@@ -16,5 +16,8 @@
  "m45_star_normalize.py": "Shrinks the glow of field stars",
  "m45_unstretch.py": "Reverses a stretch",
  "cal_handoff.py": "Colours a hydrogen nebula by its brightness",
- "dwarf_stack.ssf": "Plain Siril script: register and stack calibrated frames"
+ "dwarf_stack.ssf": "Plain Siril script: register and stack calibrated frames",
+ "horse_combine.py": "Joins two stacks of the same target, weighted by exposure",
+ "horse_look.py": "Crimson ridge, peach Flame and soft blue for the Horsehead",
+ "horse_finish.py": "Puts the stars back and enlarges, with optional detail"
 }

@@ -37,3 +37,6 @@ They were written for the DWARF 3 smart telescope and run on a Mac.
 - cal_handoff.py: Colours a hydrogen nebula by its brightness
 - dwarf_stack.ssf: Plain Siril script: register and stack calibrated frames
 - gaia_match.py: Matches a star layer to Gaia and gives every star a distance
+- horse_combine.py: Joins two stacks of the same target, weighted by exposure
+- horse_look.py: Crimson ridge, peach Flame and soft blue for the Horsehead
+- horse_finish.py: Puts the stars back and enlarges, with optional detail
