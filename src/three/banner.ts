@@ -17,21 +17,24 @@ void main(){ vec2 q = gl_FragCoord.xy / res; q.y = 1. - q.y; vec3 a = pic(A, pa,
   c += s * fall * smoothstep(.02, .3, r); }
  c += vec3(1., .93, .86) * glow * (.35 + .9 * exp(-r * 2.2)); c = mix(c, c / (1. + .75 * max(c.r, max(c.g, c.b))) * 1.05, clamp(fall, 0., 1.)); o = vec4(c, 1.); }`;
 const SV = `#version 300 es
-precision highp float; layout(location=0) in vec3 a; layout(location=1) in vec3 c; uniform vec2 res, ptr, z; uniform vec4 p; uniform float E, al, t; out vec3 k;
+precision highp float; layout(location=0) in vec3 a; layout(location=1) in vec3 c; uniform vec2 res, ptr, z; uniform vec4 p; uniform float E, al, t, sp; out vec3 k; out float big;
 void main(){ float h = fract(sin(float(gl_VertexID) * 12.9898) * 43758.5453), n = clamp(h * .65 + a.z * 130., 0., 1.), w = 1. + n * E;
  vec2 d = (a.xy - p.xy) * w + (ptr * (.008 + .05 * n) + .0035 * n * vec2(sin(t * .37 + h * 6.), cos(t * .29 + h * 9.))) * min(z.x, 1.2);
  vec2 q = p.zw + d / (z.x * vec2(1., res.y / res.x * z.y)); gl_Position = vec4(q.x * 2. - 1., 1. - q.y * 2., 0., 1.);
- float s = a.z / z.x * res.x * 8. * sqrt(w), m = max(s, 5.); gl_PointSize = min(m, 140.); k = c * al * min(1., s / m * 1.25) * (1. + .16 * sin(t * (1. + h * 2.) + h * 40.)); }`;
+ float s = a.z / z.x * res.x * 8. * sqrt(w), m = max(s, 5.); big = 1.; gl_PointSize = min(m, 140.); if (sp > 0. && a.z > .0025) { float L = clamp(.13 / z.x * res.x, gl_PointSize, 460.); big = L / gl_PointSize; gl_PointSize = L; } k = c * al * min(1., s / m * 1.25) * (1. + .16 * sin(t * (1. + h * 2.) + h * 40.)); }`;
 const SF = `#version 300 es
-precision highp float; in vec3 k; out vec4 o; ${GLOW} void main(){ o = vec4(min(vec3(1.), k * 1.25 * glow(length(gl_PointCoord * 2. - 1.))), 1.); }`;
-type S = { s?: string;  f: string; n: string; h: string; d: number; p: number[]; w: number; asp: number };
+precision highp float; in vec3 k; in float big; uniform float sp; out vec4 o; ${GLOW} void main(){ vec2 v = gl_PointCoord * 2. - 1.; float b = glow(length(v) * big);
+ // Diffraction spikes, only for the brightest stars of a photograph that has them
+ if (big > 1.) { vec2 w = vec2(cos(sp) * v.x + sin(sp) * v.y, cos(sp) * v.y - sin(sp) * v.x); vec2 q = abs(w); b += .75 * (exp(-q.y * 85.) * pow(max(0., 1. - q.x), 2.5) + exp(-q.x * 85.) * pow(max(0., 1. - q.y), 2.5)); }
+ o = vec4(min(vec3(1.), k * 1.25 * b), 1.); }`;
+type S = { s?: string;  f: string; n: string; h: string; d: number; p: number[]; w: number; asp: number; spike?: number };
 const ease = (x: number) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 export function mountBanner(root: HTMLElement) {
   const cv = root.querySelector('canvas')!, g0 = cv.getContext('webgl2', { antialias: false, powerPreference: 'high-performance' }); if (!g0) return; const g: WebGL2RenderingContext = g0;
   const sc: S[] = JSON.parse(root.dataset.scenes!), N = sc.length, T0 = sc.map((_, i) => sc.slice(0, i).reduce((a, s) => a + s.d, 0)), END = T0[N - 1] + sc[N - 1].d, base = root.dataset.src!, still = matchMedia('(prefers-reduced-motion:reduce)').matches, X = 2.4;
   const sh = (k: number, s: string) => { const x = g.createShader(k)!; g.shaderSource(x, s); g.compileShader(x); if (!g.getShaderParameter(x, g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(x) ?? 'shader'); return x; };
   const P = g.createProgram()!; g.attachShader(P, sh(g.VERTEX_SHADER, V)); g.attachShader(P, sh(g.FRAGMENT_SHADER, F)); g.linkProgram(P); g.useProgram(P); const vao0 = g.createVertexArray();
-  const Q = g.createProgram()!; g.attachShader(Q, sh(g.VERTEX_SHADER, SV)); g.attachShader(Q, sh(g.FRAGMENT_SHADER, SF)); g.linkProgram(Q); const W = Object.fromEntries(['res', 'ptr', 'z', 'p', 'E', 'al', 't'].map((n) => [n, g.getUniformLocation(Q, n)])); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_COLOR);
+  const Q = g.createProgram()!; g.attachShader(Q, sh(g.VERTEX_SHADER, SV)); g.attachShader(Q, sh(g.FRAGMENT_SHADER, SF)); g.linkProgram(Q); const W = Object.fromEntries(['res', 'ptr', 'z', 'p', 'E', 'al', 't', 'sp'].map((n) => [n, g.getUniformLocation(Q, n)])); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_COLOR);
   const field: Record<string, { n: number; v: WebGLVertexArrayObject; at: number } | null> = {}; const stars = (f?: string) => { if (!f || f in field) return; field[f] = null; loadStars(`${base}${f}.bin`).then((s) => { const v = g.createVertexArray()!; g.bindVertexArray(v); [s.pos, s.col].forEach((d, i) => { g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, d, g.STATIC_DRAW); g.enableVertexAttribArray(i); g.vertexAttribPointer(i, 3, g.FLOAT, false, 0, 0); }); field[f] = { n: s.n, v, at: 0 }; draw(); wake(); }).catch(console.error); };
   const U = (n: string) => g.getUniformLocation(P, n), u = Object.fromEntries(['A', 'B', 'res', 'ptr', 'pa', 'pb', 'za', 'zb', 'm', 't', 'fall', 'glow', 'melt'].map((n) => [n, U(n)])); g.uniform1i(u.A, 0); g.uniform1i(u.B, 1);
   const tex: (WebGLTexture | null | undefined)[] = []; const load = (i: number) => { i %= N; stars(sc[i].s); if (tex[i] !== undefined) return; tex[i] = null; const im = new Image(); im.onload = async () => { await im.decode().catch(() => {}); const x = g.createTexture()!; g.activeTexture(g.TEXTURE2); g.bindTexture(g.TEXTURE_2D, x); g.texImage2D(g.TEXTURE_2D, 0, g.RGB8, g.RGB, g.UNSIGNED_BYTE, im); g.generateMipmap(g.TEXTURE_2D); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE); tex[i] = x; draw(); wake(); }; im.src = `${base}${sc[i].f}${sc[i].s ? '_n' : ''}.webp`; };
@@ -50,7 +53,7 @@ export function mountBanner(root: HTMLElement) {
     g.uniform2f(u.res, cv.width, cv.height); g.uniform2f(u.ptr, px, py); g.uniform4fv(u.pa, pos(i)); g.uniform4fv(u.pb, pos(j)); g.uniform2f(u.za, wide(i, l), s.asp); g.uniform2f(u.zb, wide(j, l - s.d), sc[j].asp);
     const dive = s.f === 'andromeda' && !still ? ease((l - 2) / (s.d - 3)) : 0, out = i === 4 && !still ? Math.exp(-l * 1.5) : 0; g.uniform1f(u.m, m); g.uniform1f(u.t, T); g.uniform1f(u.fall, Math.max(dive, out * 0.9)); g.uniform1f(u.glow, Math.max(Math.pow(dive, 6) * 0.3, out * 0.3)); g.uniform1f(u.melt, i < 2 || s.f === 'andromeda' ? 1 : 0); g.drawArrays(g.TRIANGLES, 0, 3);
     const same = sc[j].s === s.s; g.useProgram(Q); g.enable(g.BLEND); g.uniform2f(W.res, cv.width, cv.height); g.uniform2f(W.ptr, px, py); g.uniform1f(W.t, still ? 0 : T);
-    const put = (k: number, l: number, al: number) => { const f = field[sc[k].s ?? '']; if (!f || al <= 0) return; g.bindVertexArray(f.v); g.uniform4fv(W.p, pos(k)); g.uniform2f(W.z, wide(k, l), sc[k].asp); g.uniform1f(W.E, drift(k, l)); g.uniform1f(W.al, al); g.drawArrays(g.POINTS, 0, f.n); };
+    const put = (k: number, l: number, al: number) => { const f = field[sc[k].s ?? '']; if (!f || al <= 0) return; g.bindVertexArray(f.v); g.uniform4fv(W.p, pos(k)); g.uniform2f(W.z, wide(k, l), sc[k].asp); g.uniform1f(W.E, drift(k, l)); g.uniform1f(W.al, al); g.uniform1f(W.sp, sc[k].spike ?? 0); g.drawArrays(g.POINTS, 0, f.n); };
     put(i, l, same ? 1 : 1 - m); if (!same) put(j, l - s.d, m); root.classList.add('ready');
     bars.forEach((b, k) => b.style.setProperty('--f', String(k < i ? 1 : k === i ? (still ? 1 : l / s.d) : 0))); if (cur !== i) { cur = i; name.textContent = s.n; how.textContent = s.h; bars.forEach((b, k) => b.setAttribute('aria-current', String(k === i))); }
   }
