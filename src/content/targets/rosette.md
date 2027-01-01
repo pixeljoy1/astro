@@ -21,6 +21,7 @@ gain: "60"
 palettes: true
 place: "Himalayas, North India"
 sky: "Bortle 4, my estimate"
+depth: "A hollow shell of gas around a young star cluster."
 volume: "rosette"
 ---
 The cluster in the middle lights the gas and has cleared the hollow around itself. The small dark knots are dust.

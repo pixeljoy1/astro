@@ -19,6 +19,7 @@ filter: "Duo-Band"
 total: "1 h 44 min, two sessions"
 place: "Himalayas, North India"
 sky: "Bortle 4, my estimate"
+depth: "A glowing wall of gas, with the Flame beside it."
 volume: "ic434"
 ---
 A dark knot of cold dust, shaped like a horse's head, rising against a wall of glowing hydrogen. Beside it the Flame Nebula, NGC 2024, burns next to Alnitak, the eastern star of Orion's belt.

@@ -1,0 +1,8 @@
+---
+import { getCollection } from 'astro:content'; import Base from '../../layouts/Base.astro'; import Journey from '../../components/Journey.astro'; import map from '../../assets/flight.webp';
+const all = await getCollection('targets'), b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<Base title="Fly from the Himalayas, North India | Joydeep Mitra Astrophotography" description="Leave the ground in the Himalayas, North India, and fly out to every photograph in its true direction, nearest first." og={map}>
+<Journey targets={all} />
+<section class="page tight" id="real"><div class="two"><h2>What is real</h2><div><p>About 8,400 real stars surround you, placed by the Gaia and Hipparcos space telescopes. Every photograph hangs in its true direction on the sky.</p><p>Distance is squeezed so the trip fits on a screen: each ring is ten times farther away than the last. The depth inside each picture is an artistic interpretation.</p></div></div>
+<ul class="doors" style="margin-top:72px"><li><a href={`${b}3d/`}>Turn the nebulae in the Gaia Depth Atlas</a></li><li><a href={`${b}voyages/andromeda/`}>Voyage into Andromeda</a></li><li><a href={`${b}darkroom/3d/`}>How it was made</a></li></ul></section></Base>

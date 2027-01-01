@@ -17,6 +17,7 @@ filter: "Duo-Band"
 total: "2 h"
 place: "Himalayas, North India"
 sky: "Bortle 4, my estimate"
+depth: "One long sheet of gas, leaning away from you."
 volume: "ngc1499"
 ---
 It is large on the sky but very faint. Dark knots of dust sit in front of the glow.

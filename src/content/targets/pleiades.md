@@ -19,6 +19,7 @@ total: "54 min"
 gain: "60"
 place: "Himalayas, North India"
 sky: "Bortle 4, my estimate"
+depth: "A thin veil of dust, with the Sisters standing in it."
 volume: "m45"
 ---
 The cluster is only passing through this dust. It is not the cloud the stars were born in.

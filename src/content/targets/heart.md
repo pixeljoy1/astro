@@ -20,6 +20,7 @@ total: "2 h 40 min"
 gain: "60"
 place: "Himalayas, North India"
 sky: "Bortle 4, my estimate"
+depth: "A wide, torn shell of gas, open in the middle."
 volume: "ic1805"
 ---
 The neighbour of the Soul Nebula in the sky. A tight cluster of hot stars sits at its centre.

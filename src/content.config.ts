@@ -17,7 +17,7 @@ export const collections = {
       distance: z.string().optional(), /* month and year only */ date: z.string().optional(), place: z.string().optional(),
       sky: z.string().optional(), filter: z.string().optional(), frames: z.string().optional(),
       total: z.string().optional(), gain: z.string().optional(), palettes: z.boolean().default(false),
-      volume: z.string().optional(),
+      volume: z.string().optional(), /* one line on the shape of the 3D view */ depth: z.string().optional(),
       // compare = two pictures of the same field, already lined up. others = more pictures of this target.
       compare: z.object({ title: z.string(), before: image(), after: image(), beforeLabel: z.string(), afterLabel: z.string(), text: z.string() }).optional(),
       others: z.array(z.object({ image: image(), title: z.string(), alt: z.string(), text: z.string() })).optional(),

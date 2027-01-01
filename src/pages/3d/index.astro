@@ -1,17 +1,26 @@
 ---
-import { getCollection } from 'astro:content'; import Base from '../../layouts/Base.astro'; import Journey from '../../components/Journey.astro'; import Volume from '../../components/Volume.astro'; import Method from '../../components/Method.astro'; import map from '../../assets/flight.webp';
-const all = await getCollection('targets'), T = all.filter((e) => e.data.volume).sort((a, b) => a.data.order - b.data.order), b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const chapters = [['flight', 'The flight from the Himalayas, North India'], ...T.map((e) => [e.id, e.data.name]), ['how', 'How it was made'], ['lines', 'What the lines mean']];
+import { Picture } from 'astro:assets'; import { getCollection } from 'astro:content'; import Base from '../../layouts/Base.astro'; import Volume from '../../components/Volume.astro'; import Method from '../../components/Method.astro'; import W from '../../data/wcs.json'; import { SHAPES } from '../../three/shapes';
+// Stills of the 3D views. A new object without one shows its photograph until the still is made.
+const still = import.meta.glob<{ default: ImageMetadata }>('../../assets/atlas/*.webp', { eager: true });
+const T = (await getCollection('targets')).filter((e) => e.data.volume).sort((a, b) => a.data.order - b.data.order).map((e) => { const k = e.data.volume!; return { id: e.id, t: e.data, w: W[k as keyof typeof W], ly: SHAPES[k].ly, im: still[`../../assets/atlas/${e.id}.webp`]?.default ?? e.data.image }; });
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/'), n = (v: number) => v.toLocaleString('en'), sum = T.reduce((a, e) => a + e.w.kept, 0), word = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'][T.length] ?? T.length;
+const chapters = [['atlas', 'The atlas'], ...T.map((e) => [e.id, e.t.name]), ['how', 'How it was made'], ['lines', 'What the lines mean']];
 ---
-<Base title="Gaia Atlas | Joydeep Mitra Astrophotography" description="One long scroll: leave the ground in the Himalayas, North India, fly to every photograph, then turn the nebulae in 3D." og={map}>
-<script is:inline define:vars={{ to: `${b}voyages/andromeda/` }}>if (location.hash === '#andromeda') location.replace(to);</script>
-<nav class="chap mono" aria-label="Gaia Atlas chapters">{chapters.map(([id, n]) => <a href={`#${id}`} aria-label={n}><span aria-hidden="true">{n}</span></a>)}</nav>
-<Journey targets={all} />
-{T.map((e) => <section class="vs" id={e.id} data-scroll><Volume id={e.data.volume} name={e.data.name} line="Scroll to open it and turn it. Drag to look around. Touch a star to measure it." href={`${b}targets/${e.id}/`} /></section>)}
-<section class="page tight" id="how"><div class="two"><h2>How it was made</h2><p class="lead" style="margin:0">A photograph is flat. The stars in it are not. Scroll through the six steps that pull my Rosette apart and put it back together with real distances.</p></div>
+<Base title="Gaia Depth Atlas | Joydeep Mitra Astrophotography" description="Photographs opened into 3D with star distances measured by ESA's Gaia spacecraft. Turn each one, touch a star to measure it, and see how it was made." og={T[0].im}>
+<script is:inline define:vars={{ b }}>{ const h = location.hash; if (h === '#andromeda') location.replace(b + 'voyages/andromeda/'); else if (h === '#flight' || h.startsWith('#fly-')) location.replace(b + 'flight/' + (h === '#flight' ? '' : h)); }</script>
+<nav class="chap mono" aria-label="Gaia Depth Atlas chapters">{chapters.map(([id, n]) => <a href={`#${id}`} aria-label={n}><span aria-hidden="true">{n}</span></a>)}</nav>
+<section class="page atlas" id="atlas"><h1>Gaia Depth Atlas</h1>
+<div class="two at"><p class="lead">A photograph is flat, but its stars are not. ESA's Gaia spacecraft measured how far away they are. Here those distances are put back, so you can turn each picture and look at it from the side.</p>
+<dl class="facts mono"><div><dt>Pictures in 3D</dt><dd>{T.length}</dd></div><div><dt>Stars placed</dt><dd>{n(sum)}</dd></div><div><dt>Nearest star</dt><dd>{n(Math.min(...T.map((e) => e.w.near)))} light years</dd></div><div><dt>Farthest star</dt><dd>{n(Math.max(...T.map((e) => e.w.far)))} light years</dd></div></dl></div>
+<h2 class="sec">{word} to turn</h2>
+<div class="grid cards">{T.map(({ id, t, w, ly, im }) => <a href={`#${id}`}><Picture fallbackFormat="webp" src={im} widths={[400, 800, 1080]} sizes="(max-width:760px) 92vw, 33vw" formats={['avif', 'webp']} alt={`${t.name} opened into 3D`} /><h3>{t.name}</h3><p>{t.depth ?? t.line}</p><p class="mono dim">{n(ly)} light years away, {n(w.kept)} stars placed</p></a>)}
+<a class="txtile" href="#how"><h3>How it was made</h3><p class="dim">Six steps, from a flat photograph to something you can turn.</p></a></div></section>
+{T.map((e) => <section class="vs" id={e.id} data-scroll><Volume id={e.t.volume} name={e.t.name} line="Scroll to open it and turn it. Drag to look around. Touch a star to measure it." href={`${b}targets/${e.id}/`} /></section>)}
+<section class="page tight" id="how"><div class="two"><h2>How it was made</h2><p class="lead" style="margin:0">Scroll through the six steps that pull my Rosette apart and put it back together with real distances.</p></div>
 <Method /></section>
 <section class="page tight" id="lines"><div class="two"><h2>What the lines mean</h2><div><ul class="key"><li class="am">An amber wire runs back from a star in front of the nebula.</li><li class="te">A teal wire runs forward from a star behind it. The longer the wire, the bigger the gap.</li><li class="am">The amber frame stands at the distance of the nebula itself.</li><li class="te">The teal grid at the back is the sky's own map: right ascension and declination, found by matching the photograph to Gaia.</li></ul></div></div>
-<div class="two"><h2>What is real</h2><div><p>The background stars, their distances and the direction of every photograph come from the Gaia and Hipparcos catalogues. Depth is squeezed so it fits on a screen.</p><p>The gas comes from my own photographs. How deep it is, and how it looks from other sides, is an artistic interpretation.</p><p><a href={`${b}darkroom/3d/`}>The full method, numbers and script</a></p></div></div></section></Base>
+<div class="two"><h2>What is real</h2><div><p>The star distances and the direction of every photograph come from the Gaia and Hipparcos catalogues. Depth is squeezed so it fits on a screen.</p><p>The gas comes from my own photographs. How deep it is, and how it looks from other sides, is an artistic interpretation.</p></div></div>
+<ul class="doors" style="margin-top:72px"><li><a href={`${b}darkroom/3d/`}>The full method, numbers and script</a></li><li><a href={`${b}flight/`}>Fly from the Himalayas, North India</a></li><li><a href={`${b}voyages/andromeda/`}>Voyage into Andromeda</a></li></ul></section></Base>
 <script>
 const L = [...document.querySelectorAll<HTMLAnchorElement>('.chap a')], S = L.map((a) => document.getElementById(a.hash.slice(1))!);
 const mark = () => { let k = 0; S.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight * 0.5) k = i; }); L.forEach((a, i) => (i === k ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'))); };

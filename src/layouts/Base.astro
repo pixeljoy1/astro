@@ -9,7 +9,7 @@ const { title, description, og = og0, home = false } = Astro.props;
 const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const T = await Promise.all((await getCollection('targets')).sort((a, b) => a.data.order - b.data.order).map(async (e) => ({ id: e.id, ...e.data, th: await getImage({ src: e.data.image, width: 360, height: 360, fit: 'cover', format: 'webp' }) })));
 const path = Astro.url.pathname, cur = (p: string) => (path.startsWith(b + p) ? 'page' : undefined);
-const links = [['nightscapes/dhauladhar/', 'Nightscapes'], ['voyages/andromeda/', 'Into Andromeda'], ['3d/', 'Gaia Atlas'], ['gallery/', 'Gallery'], ['darkroom/', 'Darkroom']];
+const links = [['nightscapes/dhauladhar/', 'Nightscapes'], ['voyages/andromeda/', 'Into Andromeda'], ['flight/', 'The Flight'], ['3d/', 'Depth Atlas'], ['gallery/', 'Gallery'], ['darkroom/', 'Darkroom']];
 const away = (n?: number) => n && (n >= 1e6 ? `${n / 1e6} million` : n.toLocaleString('en')) + ' light years';
 const card = await getImage({ src: og, width: 1200, format: 'jpg' });
 ---
