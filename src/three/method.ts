@@ -1,4 +1,5 @@
 // The method, step by step, on one flat canvas. Same photograph layers, star list and depth scale as the 3D view.
+import { pinch } from './pinch';
 import WCS from '../data/wcs.json'; import { SHAPES } from './shapes';
 type V = Record<'yaw' | 'pitch' | 'gap' | 'gas' | 'layer' | 'rings' | 'grid' | 'pts' | 'sway' | 'depth' | 'side' | 'slices' | 'wires' | 'zoom', number>;
 const Z: V = { yaw: 0, pitch: 0, gap: 0, gas: 0, layer: 0, rings: 0, grid: 0, pts: 0, sway: 0, depth: 0, side: 0, slices: 0, wires: 0, zoom: 1 };
@@ -26,7 +27,7 @@ export async function mountMethod(root: HTMLElement) {
   const N = 9, cuts: HTMLCanvasElement[] = [], sw = 420, sh = Math.round(420 / A), tmp = Object.assign(document.createElement('canvas'), { width: sw, height: sh }), tg = tmp.getContext('2d')!; tg.drawImage(gas, 0, 0, sw, sh); const src = tg.getImageData(0, 0, sw, sh);
   tg.filter = 'blur(9px)'; tg.drawImage(gas, 0, 0, sw, sh); const soft = tg.getImageData(0, 0, sw, sh).data; const cutZ = (i: number) => (i / (N - 1) - 0.5) * D * 0.8;
   for (let i = 0; i < N; i++) { const c = Object.assign(document.createElement('canvas'), { width: sw, height: sh }), out = new ImageData(sw, sh); for (let y = 0, j = 0; y < sh; y++) for (let x = 0; x < sw; x++, j += 4) { const u = x / sw - S.c[0], v = (y / sh - (1 - S.c[1])) / A, wall = S.shell * Math.sqrt(Math.max(0, 1 - (u * u + v * v) / (S.r * S.r))), z = cutZ(i) - S.relief * (((0.45 * soft[j] + 0.35 * soft[j + 1] + 0.2 * soft[j + 2]) / 255) * 1.5 - 0.28), w = 1.5 * (0.55 * Math.exp(-(((z - wall) / 0.075) ** 2)) + 0.45 * Math.exp(-(((z + wall * 0.85) / 0.075) ** 2))); for (let q = 0; q < 3; q++) out.data[j + q] = src.data[j + q] * w; out.data[j + 3] = 255; } c.getContext('2d')!.putImageData(out, 0, 0); cuts.push(c); }
-  let W = 1, H = 1, k = 1, cur = 0, now: V = { ...STAGE[0] }, squeeze = 1, want = 1, touched = false, clock = 0, last = 0, seen = false, raf = 0, hot = -1, mx = -1, my = -1;
+  let W = 1, H = 1, k = 1, cur = 0, now: V = { ...STAGE[0] }, squeeze = 1, want = 1, touched = false, clock = 0, last = 0, seen = false, raf = 0, hot = -1, mx = -1, my = -1, near = 1, nearer = 1;
   const size = () => { const pr = Math.min(devicePixelRatio, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * pr; cv.height = H * pr; g.setTransform(pr, 0, 0, pr, 0, 0); k = pr; poke(); };
   const fitW = () => Math.min(W * 0.94, (H - 70) * A * 0.96);
   const proj = (x: number, y: number, z: number, U: number) => { const cy = Math.cos(now.yaw), sy = Math.sin(now.yaw), cp = Math.cos(now.pitch), sp = Math.sin(now.pitch), X = x * cy + z * sy, Q = -x * sy + z * cy; return [W / 2 + X * U, (H - 30) / 2 + (y * cp + Q * sp) * U]; };
@@ -36,7 +37,7 @@ export async function mountMethod(root: HTMLElement) {
   // side view: Earth on the left. e = 0 is one scale for every direction, e = 1 is the squeezed box.
   const half = Math.tan(((wc.h / 120) * Math.PI) / 180), sideX = (ly: number, e: number) => { const L = 34, R = W - 24, t = Math.min(1, ly / S.far), q = 0.5 - zOf(ly) / D; return L + (R - L) * (t + (0.04 + 0.96 * q - t) * e); }, sideY = (y: number, ly: number, e: number) => { const px = (W - 58) / S.far, a = y * A * 2 * half * Math.min(ly, S.far) * px, b = y * Math.min(W * 0.5, H * 0.92); return (H - 30) / 2 + a + (b - a) * e; };
   function draw() {
-    const U = fitW() * now.zoom, e = squeeze, s = now.side, hh = 0.5 / A; g.clearRect(0, 0, W, H); g.font = '12px Plex, monospace'; g.lineWidth = 1;
+    const U = fitW() * now.zoom * near, e = squeeze, s = now.side, hh = 0.5 / A; g.clearRect(0, 0, W, H); g.font = '12px Plex, monospace'; g.lineWidth = 1;
     pic(gas, -now.gap * 0.34, U, now.gas); if (now.gap > 0.02) { quad(-0.34 * now.gap, U, '#e0a458', 0.75 * now.gap); quad(0.34 * now.gap, U, '#4fb3c4', 0.75 * now.gap); }
     pic(layer, now.gap * 0.34, U, now.layer);
     if (now.gap > 0.6) { g.globalAlpha = (now.gap - 0.6) * 2.5; const a = proj(-0.5, -hh, -0.34, U), b = proj(0.5, hh, 0.34, U); text('Gas', a[0], a[1] - 10, '#e0a458', 'left'); text('Stars', b[0], b[1] + 18, '#8fd0dc', 'right'); g.globalAlpha = 1; }
@@ -52,13 +53,14 @@ export async function mountMethod(root: HTMLElement) {
     if (hot >= 0) { const q = st[hot]; g.strokeStyle = '#e8e6e1'; g.beginPath(); g.arc(q.sx, q.sy, q.r + 7, 0, 7); g.stroke(); }
     const q = st[hot], far = q && Math.round(q.ly).toLocaleString('en'); const c = cur === 3 && !q ? (e < 0.5 ? 'From the side, at true scale, in light years' : 'From the side, squeezed, in light years') : !q ? CAP[cur] : cur === 2 ? `1000 / ${q.mas.toFixed(q.mas < 1 ? 3 : 2)} = ${Math.round(1000 / q.mas).toLocaleString('en')} parsecs = ${far} light years` : `${far} light years, ${Math.abs(q.ly - S.ly) < 280 ? 'about as far as the nebula' : q.ly < S.ly ? 'in front of the nebula' : 'behind the nebula'}`; if (cap.textContent !== c) cap.textContent = c;
   }
-  const tick = (t: number) => { raf = 0; const dt = Math.min(0.05, (t - last) / 1000 || 0.016); last = t; clock += dt; const T = STAGE[cur], f = still ? 1 : 1 - Math.exp(-dt * 4.5); let move = 0; (Object.keys(Z) as (keyof V)[]).forEach((n) => { const v = n === 'yaw' && (cur === 5) && !still ? T.yaw + 0.35 * Math.sin(clock * 0.45) : T[n]; move += Math.abs(v - now[n]); now[n] += (v - now[n]) * f; }); if (cur === 3 && !touched && !still) want = clock > 2.6 ? 1 : 0; const d = want - squeeze; squeeze += d * (still ? 1 : 1 - Math.exp(-dt * 3)); if (cur === 3 && !touched) sq.value = String(Math.round(squeeze * 100)); draw(); if (seen && !still && (cur !== 0 || move > 0.002) && !(cur === 3 && touched && Math.abs(d) < 0.001 && move < 0.002)) raf = requestAnimationFrame(tick); };
+  const tick = (t: number) => { raf = 0; const dt = Math.min(0.05, (t - last) / 1000 || 0.016); last = t; clock += dt; const T = STAGE[cur], f = still ? 1 : 1 - Math.exp(-dt * 4.5); let move = 0; (Object.keys(Z) as (keyof V)[]).forEach((n) => { const v = n === 'yaw' && (cur === 5) && !still ? T.yaw + 0.35 * Math.sin(clock * 0.45) : T[n]; move += Math.abs(v - now[n]); now[n] += (v - now[n]) * f; }); near += (nearer - near) * f; move += Math.abs(nearer - near); if (cur === 3 && !touched && !still) want = clock > 2.6 ? 1 : 0; const d = want - squeeze; squeeze += d * (still ? 1 : 1 - Math.exp(-dt * 3)); if (cur === 3 && !touched) sq.value = String(Math.round(squeeze * 100)); draw(); if (seen && !still && (cur !== 0 || move > 0.002) && !(cur === 3 && touched && Math.abs(d) < 0.001 && move < 0.002)) raf = requestAnimationFrame(tick); };
   function poke() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }
-  const go = (i: number) => { if (i === cur) return; cur = i; clock = 0; mx = -1; if (i === 3 && !touched && !still) { squeeze = want = 0; } steps.forEach((s, n) => s.classList.toggle('on', n === i)); poke(); };
+  const go = (i: number) => { if (i === cur) return; cur = i; clock = 0; mx = -1; nearer = 1; if (i === 3 && !touched && !still) { squeeze = want = 0; } steps.forEach((s, n) => s.classList.toggle('on', n === i)); poke(); };
   const mark = () => { const b = cv.getBoundingClientRect(), line = innerWidth < 900 ? b.bottom + (innerHeight - b.bottom) * 0.45 : innerHeight * 0.55; let i = 0; steps.forEach((s, n) => { if (s.getBoundingClientRect().top < line) i = n; }); go(i); };
   steps[0].classList.add('on'); addEventListener('scroll', mark, { passive: true });
   sq.addEventListener('input', () => { touched = true; want = +sq.value / 100; go(3); poke(); });
-  const at = (e: PointerEvent) => { const b = cv.getBoundingClientRect(); mx = e.clientX - b.left; my = e.clientY - b.top; poke(); };
+  const two = pinch(cv.parentElement!, (k) => { nearer = Math.min(1.8, Math.max(0.7, nearer / k)); mx = -1; poke(); });
+  const at = (e: PointerEvent) => { if (two.on) return; const b = cv.getBoundingClientRect(); mx = e.clientX - b.left; my = e.clientY - b.top; poke(); };
   cv.addEventListener('pointermove', at); cv.addEventListener('pointerdown', at); cv.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { mx = -1; poke(); } });
   new ResizeObserver(size).observe(cv); new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) poke(); }).observe(cv); size(); mark(); root.classList.add('ready');
 }

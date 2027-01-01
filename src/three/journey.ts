@@ -1,3 +1,4 @@
+import { pinch } from './pinch';
 import { AdditiveBlending, BackSide, BufferAttribute, BufferGeometry, Color, Float32BufferAttribute, Group, LineBasicMaterial, LineLoop, LineSegments, LinearSRGBColorSpace, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, BoxGeometry, Points, Quaternion, Scene, ShaderMaterial, SphereGeometry, Texture, TextureLoader, Vector3, WebGLRenderer } from 'three';
 
 // World units: Earth has radius 1. Distances are logarithmic: every 22 units is ten times farther.
@@ -105,19 +106,18 @@ export async function mountJourney(root: HTMLElement) {
   const seek = (p: number, soft = true) => { ty = tp = 0; tz = 1; scrollTo({ top: top() + (clamp(p, 0, LAST) / LAST) * span(), behavior: soft && !still ? 'smooth' : 'instant' }); };
   addEventListener('scroll', read, { passive: true }); addEventListener('wheel', stop, { passive: true }); addEventListener('touchstart', (e) => { if (!(e.target as Element).closest?.('[data-j=play]')) stop(); }, { passive: true });
   range.addEventListener('input', () => { stop(); seek(+range.value, false); }); chips.forEach((b, i) => b.addEventListener('click', () => { stop(); seek(i); })); labels.forEach((b, i) => b.addEventListener('click', () => { stop(); seek(i + 1); }));
-  const zoomBy = (k: number) => { tz = clamp(tz * k, 0.35, 2.2); dirty = 4; wake(); }, turn = (x: number, y: number) => { const m = near() === LAST ? 9 : near() ? 1 : 1.5; ty = clamp(ty + x, -m, m); tp = clamp(tp + y, -0.9, 0.9); dirty = 4; wake(); }, near = () => Math.round(goal);
+  const zoomBy = (k: number) => { tz = clamp(tz * k, near() === LAST ? 0.35 : 0.52, 1.9); /* the whole map may go closer than one photograph, which would smear */ dirty = 4; wake(); }, turn = (x: number, y: number) => { const m = near() === LAST ? 9 : near() ? 1 : 1.5; ty = clamp(ty + x, -m, m); tp = clamp(tp + y, -0.9, 0.9); dirty = 4; wake(); }, near = () => Math.round(goal);
   if (still) play.hidden = true;
   $<HTMLButtonElement>('[data-j]').forEach((b) => b.addEventListener('click', () => { const j = b.dataset.j!;
     if (j === 'play') { if (tour) return stop(); if (goal > LAST - 0.05) seek(0, false); tour = 1; play.textContent = 'Pause'; play.setAttribute('aria-pressed', 'true'); wake(); return; }
     stop(); if (j === 'prev') seek(near() - 1); else if (j === 'next') seek(near() + 1); else if (j === 'in') zoomBy(0.8); else if (j === 'out') zoomBy(1.25); else { ty = tp = 0; tz = 1; dirty = 4; wake(); } }));
-  const fingers = new Map<number, [number, number]>(); let moved = 0, gap = 0;
+  const fingers = new Map<number, [number, number]>(); let moved = 0; const two = pinch(canvas.parentElement!, (k) => zoomBy(k), () => { stop(); moved = 99; });
   const hit = (x: number, y: number) => { let b = -1, bd = 1e9; pics.forEach((P, i) => { if (!P.g.visible || P.half <= 0 || (P.i === near() && near() !== LAST)) return; const d = Math.hypot(P.out2[0] - x, P.out2[1] - y); if (d < Math.max(24, P.half * 0.75) && d < bd) { bd = d; b = i; } }); return b; };
   const xy = (e: PointerEvent): [number, number] => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-  canvas.addEventListener('pointerdown', (e) => { stop(); fingers.set(e.pointerId, xy(e)); moved = gap = 0; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointerdown', (e) => { stop(); fingers.set(e.pointerId, xy(e)); moved = two.on ? 99 : 0; canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener('pointermove', (e) => { const n = xy(e), o = fingers.get(e.pointerId); if (!o) { const h = hit(...n); if (h !== hover) { hover = h; canvas.style.cursor = h < 0 ? '' : 'pointer'; dirty = 4; wake(); } return; }
-    fingers.set(e.pointerId, n); if (fingers.size > 1) { const [a, b] = [...fingers.values()], g = Math.hypot(a[0] - b[0], a[1] - b[1]); if (gap) zoomBy(gap / g); gap = g; moved = 99; return; } moved += Math.abs(n[0] - o[0]) + Math.abs(n[1] - o[1]); turn(-(n[0] - o[0]) * 0.005, -(n[1] - o[1]) * 0.004); });
-  const up = (e: PointerEvent) => { if (fingers.delete(e.pointerId) && e.type === 'pointerup' && moved < 6) { const h = hit(...xy(e)); if (h >= 0) seek(h + 1); } gap = 0; }; canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
-  canvas.addEventListener('wheel', (e) => { if (!e.ctrlKey) return; e.preventDefault(); zoomBy(Math.exp(e.deltaY * 0.01)); }, { passive: false });
+    fingers.set(e.pointerId, n); if (two.on || fingers.size > 1) { moved = 99; return; } moved += Math.abs(n[0] - o[0]) + Math.abs(n[1] - o[1]); turn(-(n[0] - o[0]) * 0.005, -(n[1] - o[1]) * 0.004); });
+  const up = (e: PointerEvent) => { if (fingers.delete(e.pointerId) && e.type === 'pointerup' && moved < 6) { const h = hit(...xy(e)); if (h >= 0) seek(h + 1); } }; canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
   canvas.addEventListener('keydown', (e) => { const m: Record<string, () => void> = { ArrowLeft: () => turn(-0.15, 0), ArrowRight: () => turn(0.15, 0), ArrowUp: () => turn(0, -0.12), ArrowDown: () => turn(0, 0.12), '+': () => zoomBy(0.8), '=': () => zoomBy(0.8), '-': () => zoomBy(1.25), Escape: () => { ty = tp = 0; tz = 1; dirty = 4; wake(); } }; if (m[e.key] && !e.metaKey && !e.ctrlKey) { e.preventDefault(); stop(); m[e.key](); } });
 
   const v = new Vector3(), pivot = new Vector3(), rt = new Vector3(), uy = new Vector3(), fw = new Vector3(), q = new Quaternion(), rq = new Quaternion(), q2 = new Quaternion(), fmt = (l: number) => { if (l >= 995e3) return `${(l / 1e6).toFixed(1)} million light years`; const m = Math.pow(10, Math.max(0, Math.floor(Math.log10(l)) - 2)); return `${(Math.round(l / m) * m).toLocaleString('en')} light years`; };
@@ -127,6 +127,7 @@ export async function mountJourney(root: HTMLElement) {
     queued = false; if (!seen) return; const gapMs = now - last, dt = Math.min(0.05, gapMs / 1000 || 0.016); last = now;
     if (gapMs > 34 && gapMs < 200) { if (++slow > 45 && dpr > 0.8) { dpr = Math.max(0.8, dpr * 0.75); slow = 0; size(); } } else slow = Math.max(0, slow - 0.5);
     if (tour) { tour = goal; const n = goal + dt / 4.6; scrollTo({ top: top() + (Math.min(LAST, n) / LAST) * span() + 0.5, behavior: 'instant' }); if (n >= LAST) stop(); else tour = 1; }
+    if (tz < 0.52 && near() !== LAST) tz = 0.52;
     const k = still || prog < 0 ? 1 : 1 - Math.exp(-dt * 6), aim = still ? Math.round(goal) : goal, e = Math.abs(aim - prog) + Math.abs(ty - yaw) + Math.abs(tp - pitch) + Math.abs(tz - zoom); if (prog < 0) prog = aim;
     prog += (aim - prog) * k; yaw += (ty - yaw) * k; pitch += (tp - pitch) * k; zoom += (tz - zoom) * k; if (e > 0.0005) dirty = 4; if (dirty > 0 || tour) { dirty--; draw(); } if (dirty > 0 || tour) wake();
   }

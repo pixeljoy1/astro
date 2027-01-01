@@ -141,3 +141,4 @@ body:has(.jny.live) header{background:linear-gradient(#07080cd9,#07080c00)}
 @media(max-width:1000px){.gp{grid-template-columns:minmax(0,1fr)}.gp>div{padding:28px 22px}}@media(max-width:480px){.gp ol{grid-template-columns:1fr}}
 .page.atlas{padding-right:calc(var(--pad) + 30px)}
 .jny:not(.live) .jp.on{padding-top:130px}
+.tch{display:none}@media(pointer:coarse){.tch{display:inline}}.hv canvas{touch-action:pan-y}

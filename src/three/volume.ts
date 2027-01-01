@@ -1,3 +1,4 @@
+import { pinch } from './pinch';
 import * as THREE from 'three'; import WCS from '../data/wcs.json'; import { SHAPES } from './shapes';
 // Gas: ray-marched from the photographer's starless layer. Its depth is an interpretation.
 // Stars: Gaia DR3 positions and distances, on a compressed (logarithmic) depth scale.
@@ -108,22 +109,23 @@ export async function mountVolume(root: HTMLElement) {
   const v3 = new THREE.Vector3(), project = (x: number, y: number, z: number) => { v3.set(x, y, z).project(cam); return [(v3.x * 0.5 + 0.5) * cw, (0.5 - v3.y * 0.5) * ch]; };
   const hold = () => { spin = false; dirty = 3; };
   let drag: [number, number] | null = null, moved = 0, manual = false; if (still) setDepth(1);
-  canvas.addEventListener('pointerdown', (e) => { drag = [e.clientX, e.clientY]; moved = 0; canvas.setPointerCapture(e.pointerId); hold(); });
-  canvas.addEventListener('pointermove', (e) => { if (drag) { const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; moved += Math.abs(dx) + Math.abs(dy); ty -= dx * 0.006; tp = Math.max(-1.4, Math.min(1.4, tp + dy * 0.006)); drag = [e.clientX, e.clientY]; dirty = 3; if (!manual && td < 1 && moved > 8) setDepth(1); } else if (e.pointerType === 'mouse') pick(e); });
-  const up = (e: PointerEvent) => { if (drag && moved < 6) pick(e); drag = null; }; canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', () => (drag = null)); canvas.addEventListener('pointerleave', () => { tip.hidden = true; aim(-1); });
+  const zoomBy = (k: number) => { tz = Math.min(1.5, Math.max(0.4, tz * k)); dirty = 3; }, two = pinch(root, zoomBy, () => { hold(); drag = null; tip.hidden = true; aim(-1); });
+  canvas.addEventListener('pointerdown', (e) => { if (two.on) return; drag = [e.clientX, e.clientY]; moved = 0; canvas.setPointerCapture(e.pointerId); hold(); });
+  canvas.addEventListener('pointermove', (e) => { if (two.on) return; if (drag) { const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; moved += Math.abs(dx) + Math.abs(dy); ty -= dx * 0.006; tp = Math.max(-1.4, Math.min(1.4, tp + dy * 0.006)); drag = [e.clientX, e.clientY]; dirty = 3; if (!manual && td < 1 && moved > 8) setDepth(1); } else if (e.pointerType === 'mouse') pick(e); });
+  const up = (e: PointerEvent) => { if (drag && moved < 6 && !two.on) pick(e); drag = null; }; canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', () => (drag = null)); canvas.addEventListener('pointerleave', () => { tip.hidden = true; aim(-1); });
   function pick(e: PointerEvent) {
     const b = canvas.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; let best = 18, k = -1;
     if (su.on.value) rows.forEach((r, i) => { const [a, c] = project(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2] * u.depth.value), d = Math.hypot(a - x, c - y) - (r[3] < 9 ? 5 : 0); if (d < best) { best = d; k = i; } });
     tip.hidden = k < 0; aim(k); if (k < 0) return; const r = rows[k], [ra, de] = skyOf(r[0], r[1]), gap = Math.round(Math.abs(r[2] - S.ly) / 10) * 10;
     tip.innerHTML = `<b>${r[2].toLocaleString('en')} light years</b><br>Magnitude ${r[3]}, colour ${r[4].toFixed(1)}<br>RA ${hms(ra)}  Dec ${dms(de)}<br>${gap < S.ly * 0.06 ? 'About as far as the ' + (key === 'm45' ? 'cluster' : 'nebula') : gap.toLocaleString('en') + ' ly ' + (r[2] < S.ly ? 'in front of' : 'behind') + (key === 'm45' ? ' the cluster' : ' the nebula')}`; tip.style.transform = `translate(${Math.min(cw - 250, x + 14)}px,${Math.max(8, y - 34)}px)`;
   }
-  canvas.addEventListener('keydown', (e) => { const m: Record<string, [number, number]> = { ArrowLeft: [-0.15, 0], ArrowRight: [0.15, 0], ArrowUp: [0, 0.12], ArrowDown: [0, -0.12] }, a = m[e.key]; if (!a) return; e.preventDefault(); hold(); ty += a[0]; tp = Math.max(-1.4, Math.min(1.4, tp + a[1])); if (!manual && td < 1) setDepth(1); });
+  canvas.addEventListener('keydown', (e) => { const m: Record<string, [number, number]> = { ArrowLeft: [-0.15, 0], ArrowRight: [0.15, 0], ArrowUp: [0, 0.12], ArrowDown: [0, -0.12] }, a = m[e.key]; if ('+=-'.includes(e.key) && !e.metaKey && !e.ctrlKey) { e.preventDefault(); hold(); zoomBy(e.key === '-' ? 1.25 : 0.8); } if (!a) return; e.preventDefault(); hold(); ty += a[0]; tp = Math.max(-1.4, Math.min(1.4, tp + a[1])); if (!manual && td < 1) setDepth(1); });
   range.addEventListener('input', () => { hold(); manual = true; td = +range.value / 100; });
   root.querySelectorAll<HTMLButtonElement>('[data-act]').forEach((b) => b.addEventListener('click', () => {
     const a = b.dataset.act!; hold(); if (a === 'front' || a === 'side') manual = false;
     if (a === 'front') { ty = Math.round(ty / (2 * Math.PI)) * 2 * Math.PI; tp = 0; tz = 1; setDepth(0); say.textContent = 'Front view, as photographed'; }
     else if (a === 'side') { ty = -1.35; tp = 0.12; setDepth(1); say.textContent = 'Side view'; }
-    else if (a === 'in') tz = Math.max(0.4, tz * 0.8); else if (a === 'out') tz = Math.min(1.5, tz * 1.25);
+    else if (a === 'in') zoomBy(0.8); else if (a === 'out') zoomBy(1.25);
     else { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on)); if (a === 'gas') u.amt.value = on ? 1 : 0; if (a === 'stars') su.on.value = on ? 1 : 0; if (a === 'wires') wires.visible = on; if (a === 'sky') dome.visible = on; if (a === 'frame') { frame.visible = on; [...labels, ...gl2].forEach((l) => (l.e.style.visibility = on ? '' : 'hidden')); } }
   }));
   // On the 3D page the scroll does the turning: flat photograph, then depth, then round to the side and back. A drag adds to it.

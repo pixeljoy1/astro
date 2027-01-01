@@ -8,7 +8,7 @@ const w = WCS[id as keyof typeof WCS], wide = s.ly * Math.tan((w.w / 60) * Math.
 <canvas tabindex="0" role="img" aria-label={`Interactive 3D view of the ${name}. Drag or use the arrow keys to turn it.`}></canvas>
 {ticks.map((t) => <span class="zlab mono" data-ly={t} aria-hidden="true">{t.toLocaleString('en')} ly</span>)}
 {[...'dddddd', ...'rrrrrrrr'].map((k) => <span class="glab mono" data-k={k} aria-hidden="true"></span>)}
-{line && <div class="vt"><h2>{name}</h2><p>{line}</p><p><a href={href}>See the photograph</a></p></div>}
+{line && <div class="vt"><h2>{name}</h2><p>{line}<span class="tch"> Pinch to zoom.</span></p><p><a href={href}>See the photograph</a></p></div>}
 <dl class="read mono"><div><dt>Field</dt><dd>{(w.w / 60).toFixed(2)}° by {(w.h / 60).toFixed(2)}°</dd></div><div><dt>Width at the {id === 'm45' ? 'cluster' : 'nebula'}</dt><dd>about {ly} light years</dd></div><div><dt>Matched to Gaia</dt><dd>{w.kept.toLocaleString('en')} stars</dd></div><div aria-hidden="true"><dt>View</dt><dd data-turn>0° round, 0° up</dd></div></dl>
 <div class="tip mono" hidden></div>
 <div class="ctl mono"><label>Flat photo <input type="range" min="0" max="100" value="0" data-depth aria-label="Depth, from flat photograph to full 3D" /> 3D</label>
