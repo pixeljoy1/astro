@@ -1,0 +1,57 @@
+{
+ "order": 10,
+ "title": "Orion Nebula",
+ "look": "Rose heart, steel-blue veil",
+ "intro": "One session in ordinary broad colour. The nebula is so bright that 34 minutes is enough.",
+ "steps": [
+  {
+   "t": "Capture",
+   "d": "January 2027, Himalayas, North India. Astro filter, on the DWARF 3 at 150 mm. 34 minutes in all."
+  },
+  {
+   "t": "Stack on the telescope",
+   "d": "The DWARF 3 lined up and stacked the session itself."
+  },
+  {
+   "t": "Take the stars off and clear the bottom edge",
+   "d": "StarNet2 removes the stars. The haze of a building had crept in along the bottom edge, so that strip was replaced with sky matched to the clean part of the picture. The glows of the two bright stars there were rebuilt from their upper halves.",
+   "cmd": "python3 m42_defg.py <clean folder> --src stack.fits",
+   "files": [
+    "m42_defg.py",
+    "make_sho.py"
+   ],
+   "note": "The sky in that strip is reconstructed, not recorded. The outline of the building is written into the script for this framing."
+  },
+  {
+   "t": "Settle the sky and the colour",
+   "d": "The sky is made neutral and a little darker, and the thinnest wisps are eased. The colour is the stack's own.",
+   "cmd": "python3 m42_natural.py <clean folder> <natural folder> <preview folder>",
+   "files": [
+    "m42_natural.py"
+   ]
+  },
+  {
+   "t": "Bring out the inner detail",
+   "d": "Detail and colour inside the nebula are pushed by 10 percent. The detail comes only from what is already in the stack.",
+   "cmd": "python3 m42_push.py <natural folder> <push folder> <preview folder> --push 10",
+   "files": [
+    "m42_push.py"
+   ]
+  },
+  {
+   "t": "Turn and enlarge",
+   "d": "The picture is cropped to a portrait, with the Running Man on top, and enlarged to 6,000 pixels high. Enlarging adds pixels, not detail.",
+   "cmd": "python3 m42_cover.py <push folder> <cover folder> <preview folder> --honest --dust 0",
+   "files": [
+    "m42_cover.py"
+   ],
+   "note": "The script can also draw extra dust. It is switched off here. My exact settings for the last touch of colour were not written down."
+  },
+  {
+   "t": "Finish",
+   "d": "The sky is extended below the nebula with clean sky from the same stack, to make room for the title. The stars there are dimmed a little, and a soft vignette darkens the edges."
+  }
+ ],
+ "honest": "No gas and no dust was painted in. Three things are not as recorded: the sky along the original bottom edge is rebuilt, the sky behind the lettering is extended, and the colour and detail are graded by taste. The white core is overexposed.",
+ "three": true
+}

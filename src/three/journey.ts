@@ -18,7 +18,7 @@ void main(){ vec3 rd = normalize(vp - eye), t0 = (-box - eye) / rd, t1 = (box - 
  float ds = (B - A) / steps, j = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))), side = 1. - smoothstep(.55, .97, abs(rd.z)); vec3 sum = vec3(0.);
  for (float i = 0.; i < steps; i++) { vec3 p = eye + rd * (A + (i + j) * ds); float z = p.z / box.z; vec2 uv = p.xy / (1. - p.z / d0) / (2. * box.xy / 1.25) + .5; if (uv.x < 0. || uv.y < 0. || uv.x > 1. || uv.y > 1.) continue;
   float m = n(vec3(uv * 11., z * 2.6)); uv += side * (m - .5) * .05; vec3 c = textureLod(map, uv, side * 1.5).rgb; if (c.r + c.g + c.b < .012) continue; vec3 s = textureLod(map, uv, 4.5).rgb;
-  float e = (z - (max(s.r, max(s.g, s.b)) - .3) * 1.3 - (n(vec3(uv * 6., 1.)) - .5) * 1.1) / .3; sum += c * exp(-e * e) * (.55 + .9 * m); }
+  float e = (z - clamp((max(s.r, max(s.g, s.b)) - .3) * 1.3 + (n(vec3(uv * 6., 1.)) - .5) * 1.1, -.55, .55)) / .3; sum += c * exp(-e * e) * (.55 + .9 * m); }
  gl_FragColor = vec4(sum * a * min(ds / box.z, 4. / steps) * 1.88, 1.); }`;
 const ptF = 'varying vec3 k; void main(){ float r = length(gl_PointCoord * 2. - 1.); gl_FragColor = vec4(k * (smoothstep(.5, .1, r) + pow(max(0., 1. - r), 3.) * .5), 1.); }';
 
@@ -88,7 +88,7 @@ export async function mountJourney(root: HTMLElement) {
   const size = () => { W = canvas.clientWidth || 1; H = canvas.clientHeight || 1; tall = W < 760; gl.setPixelRatio(dpr); gl.setSize(W, H, false); px.value = dpr; cam.aspect = W / H;
     // On a wide screen the text sits left and the scene moves right; on a phone the text sits below and the scene moves up.
     cam.setViewOffset(W, H, tall ? 0 : -W * 0.15, tall ? H * 0.17 : H * 0.05, W, H);
-    const tv = Math.tan((FOV * Math.PI) / 360), th = tv * cam.aspect, fit = (w: number, h: number) => Math.max(w / (2 * th * (tall ? 0.98 : 0.68)), h / (2 * tv * (tall ? 0.55 : 0.74)));
+    const tv = Math.tan((FOV * Math.PI) / 360), th = tv * cam.aspect, fit = (w: number, h: number) => Math.max(w / (2 * th * (tall ? 0.98 : 0.68)), h / (2 * tv * (tall ? 0.42 : 0.74)));
     let side = sun.clone().addScaledVector(N, -sun.dot(N)).normalize(); side = side.multiplyScalar(0.55).addScaledVector(new Vector3().crossVectors(N, side), 0.83).normalize();
     const s: Stop[] = [], e0 = N.clone().multiplyScalar(tall ? 3.4 : 2.7).addScaledVector(side, tall ? 3.8 : 2.7), t0 = N.clone().multiplyScalar(0.12); s.push({ p: e0, q: look(e0, t0, N), d: e0.distanceTo(t0) });
     pics.forEach((P) => { const d = fit(P.w, P.h), p = P.dir.clone().multiplyScalar(P.pos.length() - d); P.gas.uniforms.d0.value = d; s.push({ p, q: look(p, P.pos, P.up), d }); });

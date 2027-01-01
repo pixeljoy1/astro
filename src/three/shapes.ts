@@ -6,5 +6,6 @@ export const SHAPES: Record<string, Shape> = {
   ngc1499: { ly: 1000, near: 150, far: 7000, c: [0.6, 0.5], r: 0.6, shell: 0.06, thick: 0.055, relief: 0.34, gain: 1.2, tilt: 0.25 },
   ic434: { ly: 1300, near: 130, far: 14000, c: [0.52, 0.42], r: 0.55, shell: 0.06, thick: 0.05, relief: 0.32, gain: 1.35, tilt: 0.1 },
   ic410: { ly: 12000, near: 500, far: 30000, c: [0.545, 0.515], r: 0.34, shell: 0.3, thick: 0.05, relief: 0.2, gain: 1.15, tilt: 0 },
+  m42: { ly: 1350, near: 130, far: 12000, c: [0.57, 0.49], r: 0.44, shell: 0.14, thick: 0.05, relief: 0.3, gain: 1.0, tilt: 0.1 },
   m45: { ly: 442, near: 100, far: 4000, c: [0.52, 0.5], r: 0.4, shell: 0.05, thick: 0.05, relief: 0.26, gain: 1.5, tilt: 0.1 },
 };

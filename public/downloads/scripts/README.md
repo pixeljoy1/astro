@@ -42,3 +42,7 @@ They were written for the DWARF 3 smart telescope and run on a Mac.
 - horse_finish.py: Puts the stars back and enlarges, with optional detail
 - tadpole_look.py: Gold shell and azure heart for the Tadpoles
 - tadpole_final.py: Depth, real detail and painted filaments for the Tadpoles
+- m42_defg.py: Replaces haze along the bottom edge of the Orion stack with matched sky
+- m42_natural.py: Neutral sky and natural colour for Orion
+- m42_push.py: Lifts inner detail and colour that are already in the stack
+- m42_cover.py: Portrait crop and enlargement for Orion, with optional drawn dust
