@@ -4,7 +4,7 @@ const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const list = Astro.props.targets.filter(({ data: t }: any) => t.ly && t.map).sort((x: any, y: any) => +x.data.finale - +y.data.finale || x.data.ly - y.data.ly || x.data.order - y.data.order);
 const short = (s: string) => s.replace(/ (Nebula|Galaxy)/, '');
 const say = (n: number) => (n >= 1e6 ? `${n / 1e6} million` : n.toLocaleString('en')) + ' ly';
-const words = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][list.length] ?? String(list.length);
+const words = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'][list.length] ?? String(list.length);
 const fin = list.find(({ data: t }: any) => t.finale)?.data.name;
 ---
 <section class="jny" id="flight" data-journey data-base={b} style={`--n:${list.length + 1}`} data-sky="The Himalayas|North India|">

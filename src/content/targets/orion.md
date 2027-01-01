@@ -1,5 +1,5 @@
 ---
-order: 9
+order: 10
 finale: true
 name: "Orion Nebula"
 catalogue: "M42"

@@ -2,7 +2,7 @@
 import { Picture } from 'astro:assets'; import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro'; import Banner from '../components/Banner.astro';
 import trails from '../assets/trails_clean.webp'; import fall from '../assets/fall.webp'; import deep from '../assets/atlas/rosette.webp'; import map from '../assets/flight.webp';
-const T = (await getCollection('targets')).sort((a, b) => a.data.order - b.data.order), b = import.meta.env.BASE_URL.replace(/\/?$/, '/'), F = ['avif', 'webp'] as const, N = ['Six', 'Seven', 'Eight', 'Nine', 'Ten'][T.length - 6] ?? T.length;
+const T = (await getCollection('targets')).sort((a, b) => a.data.order - b.data.order), b = import.meta.env.BASE_URL.replace(/\/?$/, '/'), F = ['avif', 'webp'] as const, N = ['Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'][T.length - 6] ?? T.length;
 ---
 <Base title="Joydeep Mitra Astrophotography" description="Nebulae and galaxies photographed from the Himalayas, North India, and how each image was made." home><Banner />
 <section class="hs" id="targets"><div class="hh"><h2>Targets</h2><p>{N} objects and counting. Pick one, and follow its light from deep space to the finished photograph.</p></div>

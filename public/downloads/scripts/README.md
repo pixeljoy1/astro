@@ -40,3 +40,5 @@ They were written for the DWARF 3 smart telescope and run on a Mac.
 - horse_combine.py: Joins two stacks of the same target, weighted by exposure
 - horse_look.py: Crimson ridge, peach Flame and soft blue for the Horsehead
 - horse_finish.py: Puts the stars back and enlarges, with optional detail
+- tadpole_look.py: Gold shell and azure heart for the Tadpoles
+- tadpole_final.py: Depth, real detail and painted filaments for the Tadpoles

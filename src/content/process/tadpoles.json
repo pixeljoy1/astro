@@ -1,0 +1,41 @@
+{
+ "order": 9,
+ "title": "Tadpoles Nebula",
+ "look": "Gold shell, azure heart",
+ "intro": "One session, one stack. The hydrogen sets the brightness, and the balance of oxygen to hydrogen sets the colour.",
+ "steps": [
+  {
+   "t": "Capture",
+   "d": "January 2027, Himalayas, North India. Duo-Band filter, on the DWARF 3 at 150 mm. 2 hours and 19 minutes in all."
+  },
+  {
+   "t": "Stack on the telescope",
+   "d": "The DWARF 3 lined up and stacked the session itself. The stack it gives is already stretched and cleaned of noise, so neither was done again."
+  },
+  {
+   "t": "Take the stars off and colour the gas",
+   "d": "StarNet2 removes the stars. Hydrogen gives the brightness. The share of oxygen, measured smoothly across the picture, decides the colour: gold where hydrogen leads, azure where oxygen is relatively stronger.",
+   "cmd": "python3 tadpole_look.py <work folder> --src stack.fits --look vivid",
+   "files": [
+    "tadpole_look.py",
+    "make_sho.py"
+   ],
+   "note": "A few star remnants are cleaned by position, so those numbers fit this framing only. My settings for the star colour and the brown of the dust were not written down."
+  },
+  {
+   "t": "Open up the heart and the shell",
+   "d": "The blue heart gets a little depth, darker where the hydrogen is thin. Detail already in the stack is lifted where it stands clear of the noise, and the edges of the dark knots are sharpened. Then fine filaments are painted into the outer shell.",
+   "cmd": "python3 tadpole_final.py <work folder> <output folder> --natural",
+   "files": [
+    "tadpole_final.py"
+   ],
+   "note": "The filaments are drawn by the script, not photographed. Nothing is painted in the blue heart. The script also turns the picture a quarter turn and enlarges it. Enlarging adds pixels, not detail."
+  },
+  {
+   "t": "Finish",
+   "d": "The stars go back over the gas with a screen blend. The stars are dimmed a little and a soft vignette darkens the edges, so the eye goes to the heart. The title and text are laid on last."
+  }
+ ],
+ "honest": "The gold and azure are a colour choice. The fine filaments in the outer shell are painted, and they are the one part of the gas that is not in the stack. The dark knots are real, with sharper edges.",
+ "three": true
+}
