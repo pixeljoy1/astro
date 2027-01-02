@@ -46,3 +46,4 @@ They were written for the DWARF 3 smart telescope and run on a Mac.
 - m42_natural.py: Neutral sky and natural colour for Orion
 - m42_push.py: Lifts inner detail and colour that are already in the stack
 - m42_cover.py: Portrait crop and enlargement for Orion, with optional drawn dust
+- m42_wide.py: The full-width Orion, with a drawn dust backdrop

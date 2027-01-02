@@ -39,19 +39,29 @@
    ]
   },
   {
-   "t": "Turn and enlarge",
-   "d": "The picture is cropped to a portrait, with the Running Man on top, and enlarged to 6,000 pixels high. Enlarging adds pixels, not detail.",
-   "cmd": "python3 m42_cover.py <push folder> <cover folder> <preview folder> --honest --dust 0",
+   "t": "Shape the colour and draw the dust",
+   "d": "Rose is warmed in the bowl and the shell is turned towards steel blue. Fine structure already in the stack is lifted again. Then the script draws warm dust over the empty sky and a few faint wisps around the nebula. The picture is enlarged to 6,000 pixels high.",
+   "cmd": "python3 m42_cover.py <push folder> <cover folder> <preview folder>",
    "files": [
     "m42_cover.py"
    ],
-   "note": "The script can also draw extra dust. It is switched off here. My exact settings for the last touch of colour were not written down."
+   "note": "The dust and wisps are invented shapes, not data. Add --honest --dust 0 to leave them out."
+  },
+  {
+   "t": "Open it out to the full frame",
+   "d": "The same treatment runs over the whole width of the stack, 8,000 pixels across, with the portrait placed in the middle.",
+   "cmd": "python3 m42_wide.py <push folder> <cover folder> <wide folder> <preview folder>",
+   "files": [
+    "m42_wide.py",
+    "make_sho.py"
+   ]
   },
   {
    "t": "Finish",
-   "d": "The sky is extended below the nebula with clean sky from the same stack, to make room for the title. The stars there are dimmed a little, and a soft vignette darkens the edges."
+   "d": "The gas and the stars get a last touch as two separate pictures and are joined again. The title and the notes go on last.",
+   "note": "My settings for this last touch were not written down."
   }
  ],
- "honest": "No gas and no dust was painted in. Three things are not as recorded: the sky along the original bottom edge is rebuilt, the sky behind the lettering is extended, and the colour and detail are graded by taste. The white core is overexposed.",
+ "honest": "The warm brown dust and some faint wisps are drawn, not recorded. The sky along the original bottom edge is rebuilt. Colour and detail are graded by taste, and the bright core is overexposed. The 3D view and the flight leave the drawn dust out.",
  "three": true
 }

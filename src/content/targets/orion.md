@@ -9,10 +9,10 @@ dec: -5.391
 ly: 1350
 map: "m42"
 image: "../../assets/m42.webp"
-alt: "Orion Nebula, a rose and steel-blue bowl of gas around a brilliant white core, with the blue Running Man nebula above it"
+alt: "Orion Nebula, a rose and steel-blue bowl of gas around a pale bright core, with the blue Running Man nebula above it and warm brown dust to both sides"
 line: "Photographed in 2019 from a camp in Kerala, and now from the Himalayas, North India with a small telescope."
 night: "The same night as the Tadpoles, just after midnight. 34 minutes of light, stacked on the telescope."
-colour: "Photographed in ordinary broad colour, not narrowband. Rose is glowing hydrogen. Blue is starlight scattered by fine dust, strongest in the Running Man above. Dark brown is cold dust in front of the glow. Colour and detail are graded, and the sky behind the lettering is extended."
+colour: "Photographed in ordinary broad colour, not narrowband. Rose is glowing hydrogen. Blue is starlight scattered by fine dust, strongest in the Running Man above. The warm brown clouds around them are an artistic backdrop. I drew them in, along with a few faint wisps. Colour and detail are graded."
 distance: "about 1,350 light years, from radio measurements of its stars"
 date: "January 2027"
 filter: "Astro"
