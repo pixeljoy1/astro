@@ -13,7 +13,7 @@ export const collections = {
       ra: z.number(), dec: z.number(),
       // ly = distance in light years, map = picture layers in public/data for the 3D flight
       ly: z.number().optional(), finale: z.boolean().default(false), map: z.string().optional(), /* where the top of the picture points, in degrees from north towards east */ turn: z.number().default(0),
-      image: image(), alt: z.string(), line: z.string(), night: z.string().optional(), colour: z.string(),
+      image: image(), /* name of the main version, when there are several */ imageTitle: z.string().optional(), alt: z.string(), line: z.string(), night: z.string().optional(), colour: z.string(),
       distance: z.string().optional(), /* month and year only */ date: z.string().optional(), place: z.string().optional(),
       sky: z.string().optional(), filter: z.string().optional(), frames: z.string().optional(),
       total: z.string().optional(), gain: z.string().optional(), palettes: z.boolean().default(false),

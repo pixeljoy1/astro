@@ -4,15 +4,17 @@ import Base from '../../layouts/Base.astro'; import Card from '../../components/
 export async function getStaticPaths() { const T = (await getCollection('targets')).sort((a, b) => a.data.order - b.data.order); return T.map((e, i) => ({ params: { slug: e.id }, props: { e, prev: T[(i + T.length - 1) % T.length], next: T[(i + 1) % T.length] } })); }
 const { e, prev, next } = Astro.props; const t = e.data; const { Content } = await render(e); const proc = await getEntry('process', e.id); const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const inside = [t.volume && [`3d/#${e.id}`, `Turn the ${t.name} in 3D`], e.id === 'andromeda' && ['voyages/andromeda/', 'Voyage into Andromeda'], t.map && [`flight/#fly-${e.id}`, 'Fly to it from the Himalayas, North India']].filter(Boolean) as string[][];
+const versions = t.imageTitle && t.others ? [{ image: t.image, title: t.imageTitle, to: 'v0' }, ...t.others.map((o, i) => ({ image: o.image, title: o.title, to: `v${i + 1}` }))] : [];
 ---
 <Base title={`${t.name}, ${t.catalogue} | Joydeep Mitra Astrophotography`} description={t.line} og={t.image}><article class="page story">
-<div class="title"><h1>{t.name}</h1><p class="mono dim">{[t.catalogue, t.constellation, t.date].filter(Boolean).join(' / ')}</p></div>
-<Picture fallbackFormat="webp" src={t.image} widths={[700, 1300, 2200].filter((w) => w <= t.image.width)} sizes="100vw" formats={['avif', 'webp']} loading="eager" fetchpriority="high" alt={t.alt} />
+<div class="title"><h1>{t.name}</h1><p class="mono dim">{[t.catalogue, t.constellation, t.date].filter(Boolean).join(' / ')}{versions.length > 0 && <> / <a href="#versions">{versions.length} versions</a></>}</p></div>
+<Picture fallbackFormat="webp" id="v0" src={t.image} widths={[700, 1300, 2200].filter((w) => w <= t.image.width)} sizes="100vw" formats={['avif', 'webp']} loading="eager" fetchpriority="high" alt={t.alt} />
+{versions.length > 0 && <nav class="vers" id="versions" aria-label={`Versions of the ${t.name}`}>{versions.map((v) => <a href={`#${v.to}`}><Picture fallbackFormat="webp" src={v.image} widths={[300, 600]} sizes="(max-width:760px) 44vw, 22vw" formats={['avif', 'webp']} alt="" /><span>{v.title}</span></a>)}</nav>}
 <section class="ch"><h2>What it is</h2><div class="big"><Content />{t.distance && <p>It is {/light years/.test(t.distance) ? t.distance.replace(/^from/, 'measured from').replace(/light years/, 'light years away') : `${t.distance} away`}.</p>}</div></section>
 {t.night && <section class="ch"><h2>The night</h2><div class="big"><p>{t.night}</p>{t.place && <p class="dim">{t.place}{t.sky && `. ${t.sky}`}.</p>}</div></section>}
 <section class="ch"><h2>The colour</h2><div class="big"><p>{t.colour}</p></div></section>
 {t.compare && <section class="full-ch"><h2>{t.compare.title}</h2><Compare c={t.compare} /><p class="big">{t.compare.text}</p></section>}
-{t.others?.map((o) => <section class="full-ch"><h2>{o.title}</h2><Picture fallbackFormat="webp" src={o.image} widths={[700, 1300, 2200].filter((w) => w <= o.image.width)} sizes="100vw" formats={['avif', 'webp']} alt={o.alt} /><p class="big">{o.text}</p></section>)}
+{t.others?.map((o, i) => <section class="full-ch" id={`v${i + 1}`}><h2>{o.title}</h2><Picture fallbackFormat="webp" class={o.image.height > o.image.width ? 'tall' : undefined} src={o.image} widths={[700, 1300, 2200].filter((w) => w <= o.image.width)} sizes="100vw" formats={['avif', 'webp']} alt={o.alt} /><p class="big">{o.text}</p></section>)}
 {t.palettes && <section class="wide-ch"><Morph /><p class="big">One night of data, three ways to colour it. Drag to move between them.</p></section>}
 <section class="ch"><h2>The data</h2><Card t={t} /></section>
 {proc && <section class="ch"><h2>How it was made</h2><div class="big"><p>{proc.data.intro}</p><p><a href={`${b}darkroom/${e.id}/`}>Follow it step by step</a></p></div></section>}
